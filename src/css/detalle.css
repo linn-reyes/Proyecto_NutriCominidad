@@ -53,6 +53,8 @@
   font-weight: 700;
   text-decoration: none;
   color: var(--color-blanco);
+  border: none;
+  cursor: pointer;
 }
 
 .detalle__boton:hover {
@@ -60,8 +62,24 @@
   color: var(--color-blanco);
 }
 
+.detalle__boton[hidden] {
+  display: none;
+}
+
 @media (min-width: 600px) {
   .detalle__datos {
     grid-template-columns: 200px 1fr;
   }
+}
+
+/* Acción secundaria (por ejemplo, Rechazar): menos llamativa que la principal */
+.detalle__boton--secundario {
+  background-color: var(--color-blanco);
+  border: 2px solid var(--color-naranja);
+  color: var(--color-naranja-oscuro);
+}
+
+.detalle__boton--secundario:hover {
+  background-color: var(--color-naranja);
+  color: var(--color-blanco);
 }
