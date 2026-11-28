@@ -1,7 +1,6 @@
-const ID_USUARIO_ACTUAL = 1;
+import { obtenerUsuario } from './sesion.js';
+
 const ID_BENEFICIARIO_ACTUAL = 1;
-const ID_ORGANIZACION_ACTUAL = 1;
-const ID_COMERCIO_ACTUAL = 1;
 
 const organizaciones = [
   { ID_Organizacion: 1, Nombre_Org: 'Banco de Alimentos Esperanza' },
