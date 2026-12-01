@@ -262,19 +262,6 @@ const ID_USUARIO_ACTUAL = sesion?.id ?? 0;
 const ID_COMERCIO_ACTUAL = comercios.find((c) => c.ID_Usuario === ID_USUARIO_ACTUAL)?.ID_Comercio ?? 0;
 const ID_ORGANIZACION_ACTUAL = organizaciones.find((o) => o.ID_Usuario === ID_USUARIO_ACTUAL)?.ID_Organizacion ?? 0;
 
-const rolesPorId = { 1: 'admin', 2: 'usuario', 3: 'comercio', 4: 'organizacion' };
-
-export async function iniciarSesionLocal({ email }) {
-  const usuario = usuarios.find((u) => u.Correo === email && u.Estado_Usuario === 'Activo');
-  if (!usuario) {
-    throw new Error('Correo o contraseña incorrectos.');
-  }
-  return {
-    token: 'demo',
-    user: { id: usuario.ID_Usuario, name: usuario.Nombre_Usuario, role: rolesPorId[usuario.ID_Rol] },
-  };
-}
-
 export async function obtenerOrganizaciones() {
   return organizaciones.filter((org) => org.Estatus_Org === 'Activa');
 }
