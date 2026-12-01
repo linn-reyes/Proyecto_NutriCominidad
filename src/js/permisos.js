@@ -4,18 +4,18 @@ const PUBLICAS = ['index', 'login', 'registro'];
 // Qué rol puede entrar a cada página privada
 export const permisos = {
   // Usuario
-  home: ['usuario'],
-  'recetas-cliente': ['usuario'],
-  'receta-detalle-cli': ['usuario'],
-  'recomendaciones-clientes': ['usuario'],
-  'preferencias-clientes': ['usuario'],
-  'preferencia-detalle-cli': ['usuario'],
-  'preferencia-form-cli': ['usuario'],
-  'solicitudes-clientes': ['usuario'],
-  'solicitud-detalle-cli': ['usuario'],
-  'solicitud-form-cli': ['usuario'],
-  'alergias-cli': ['usuario'],
-  'alergia-form-cli': ['usuario'],
+  home: ['beneficiario'],
+  'recetas-cliente': ['beneficiario'],
+  'receta-detalle-cli': ['beneficiario'],
+  'recomendaciones-clientes': ['beneficiario'],
+  'preferencias-clientes': ['beneficiario'],
+  'preferencia-detalle-cli': ['beneficiario'],
+  'preferencia-form-cli': ['beneficiario'],
+  'solicitudes-clientes': ['beneficiario'],
+  'solicitud-detalle-cli': ['beneficiario'],
+  'solicitud-form-cli': ['beneficiario'],
+  'alergias-cli': ['beneficiario'],
+  'alergia-form-cli': ['beneficiario'],
   // Comercio
   'home-comercio': ['comercio'],
   'inventarios-com': ['comercio'],
@@ -54,13 +54,13 @@ export const permisos = {
   'receta-form-admin': ['admin'],
 
   // Todas las cuentas
-  perfil: ['usuario', 'comercio', 'organizacion', 'admin'],
-  'perfil-form': ['usuario', 'comercio', 'organizacion', 'admin'],
+  perfil: ['beneficiario', 'comercio', 'organizacion', 'admin'],
+  'perfil-form': ['beneficiario', 'comercio', 'organizacion', 'admin'],
 };
 
 // A dónde va cada rol al iniciar sesión
 export const inicioPorRol = {
-  usuario: '/home.html',
+  beneficiario: '/home.html',
   comercio: '/home-comercio.html',
   organizacion: '/home-organizacion.html',
   admin: '/home-admin.html'
