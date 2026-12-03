@@ -1,4 +1,6 @@
-import { cargarPartials } from "./partials.js";
+import './proteccion.js';
+import './main.js';
+
 import {
   obtenerRecetas,
   obtenerSolicitudes,
@@ -16,7 +18,6 @@ import {
   obtenerMisAlergias
 } from "./datos.js";
 
-cargarPartials();
 
 const modulo = document.body.dataset.modulo;
 const lista = document.querySelector("#lista");

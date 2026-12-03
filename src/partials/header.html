@@ -3,8 +3,43 @@
         <img class="header__imagen" src="/NutriComunidad.jpeg" width="60" height="60" alt="Logo de NutriComunidad">
         <span class="header__nombre">NutriComunidad</span>
     </div>
-    <nav class="header__acciones" aria-label="Cuenta">
-        <a class="header__perfil" href="perfil.html">Mi perfil</a>
-        <a class="header__salir" href="login.html">Cerrar sesión</a>
+
+    <nav class="header__menu" aria-label="Menú principal">
+        <!-- Beneficiario -->
+        <a class="header__enlace" href="home.html" data-seccion="inicio">Inicio</a>
+        <a class="header__enlace" href="recetas-cliente.html" data-seccion="recetas">Recetas</a>
+        <a class="header__enlace" href="recomendaciones-clientes.html" data-seccion="recomendaciones">Recomendaciones</a>
+        <a class="header__enlace" href="preferencias-clientes.html" data-seccion="preferencias">Preferencias</a>
+        <a class="header__enlace" href="alergias-cli.html" data-seccion="alergias">Alergias</a>
+        <a class="header__enlace" href="solicitudes-clientes.html" data-seccion="solicitudes">Solicitudes</a>
+
+        <!-- Comercio -->
+        <a class="header__enlace" href="home-comercio.html" data-seccion="inicio">Inicio</a>
+        <a class="header__enlace" href="inventarios-com.html" data-seccion="inventarios">Inventario</a>
+        <a class="header__enlace" href="lotes-com.html" data-seccion="lotes">Lotes</a>
+        <a class="header__enlace" href="donaciones-com.html" data-seccion="donaciones">Donaciones</a>
+
+        <!-- Organización -->
+        <a class="header__enlace" href="home-organizacion.html" data-seccion="inicio">Inicio</a>
+        <a class="header__enlace" href="solicitudes-org.html" data-seccion="solicitudes-org">Solicitudes</a>
+        <a class="header__enlace" href="entregas-org.html" data-seccion="entregas">Entregas</a>
+        <a class="header__enlace" href="donaciones-org.html" data-seccion="donaciones-org">Donaciones</a>
+        <a class="header__enlace" href="beneficiarios-org.html" data-seccion="beneficiarios">Beneficiarios</a>
+
+        <!-- Administrador -->
+        <a class="header__enlace" href="home-admin.html" data-seccion="inicio">Inicio</a>
+        <a class="header__enlace" href="organizaciones-admin.html" data-seccion="organizaciones-admin">Organizaciones</a>
+        <a class="header__enlace" href="alimentos-admin.html" data-seccion="alimentos-admin">Alimentos</a>
+        <a class="header__enlace" href="categorias-admin.html" data-seccion="categorias-admin">Categorías</a>
+        <a class="header__enlace" href="recetas-admin.html" data-seccion="recetas-admin">Recetas</a>
     </nav>
+
+    <div class="header__acciones">
+        <span class="header__usuario">
+            <span class="header__avatar" id="avatar-usuario"></span>
+            <span class="header__nombre-usuario" id="nombre-usuario"></span>
+        </span>
+        <a class="header__perfil" href="perfil.html">Mi perfil</a>
+        <button class="header__salir" id="cerrar-sesion" type="button">Cerrar sesión</button>
+    </div>
 </header>

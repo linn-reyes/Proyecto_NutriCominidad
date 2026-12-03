@@ -34,10 +34,6 @@ export function cargarPartials() {
   document.querySelector('#header-container').innerHTML = headerHtml;
   document.querySelector('#footer-container').innerHTML = footerHtml;
 
-  document.querySelector('.header__salir').addEventListener('click', (evento) => {
-    evento.preventDefault();
-    cerrarSesion();
-  });
 
   // Los enlaces con data-inicio llevan al home del rol que inició sesión
   const usuario = obtenerUsuario();
