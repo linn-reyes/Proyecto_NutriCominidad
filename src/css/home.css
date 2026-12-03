@@ -71,3 +71,8 @@
     font-size: 1.5rem;
   }
 }
+
+.bienvenida__saludo {
+    font-weight: 700;
+    color: var(--color-verde);
+}
