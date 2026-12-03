@@ -60,3 +60,58 @@
 .header__perfil:hover {
   text-decoration: underline;
 }
+
+.header {
+  flex-wrap: wrap;
+}
+
+.header__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-xs);
+}
+
+.header__enlace {
+  padding: var(--espacio-xs) var(--espacio-s);
+  border-radius: var(--radio);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-verde);
+}
+
+.header__enlace:hover,
+.header__enlace--activo {
+  background-color: var(--color-verde);
+  color: var(--color-blanco);
+}
+
+.header__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+}
+
+.header__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--color-verde);
+  color: var(--color-blanco);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.header__nombre-usuario {
+  font-weight: 700;
+  color: var(--color-verde);
+}
+
+/* .header__salir ahora es <button>: se le quita el estilo de botón del navegador */
+button.header__salir {
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

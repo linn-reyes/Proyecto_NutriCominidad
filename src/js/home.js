@@ -1,3 +1,3 @@
-import { cargarPartials } from './partials.js';
+import './proteccion.js';
+import './main.js';
 
-cargarPartials();

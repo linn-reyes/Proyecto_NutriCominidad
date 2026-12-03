@@ -1,4 +1,6 @@
-import { cargarPartials } from "./partials.js";
+import './proteccion.js';
+import './main.js';
+
 import {
   obtenerReceta,
   obtenerSolicitud,
@@ -20,7 +22,6 @@ import {
   obtenerPerfil
 } from "./datos.js";
 
-cargarPartials();
 
 const modulo = document.body.dataset.modulo;
 const id = new URLSearchParams(window.location.search).get("id");

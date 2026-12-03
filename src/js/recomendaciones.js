@@ -1,7 +1,8 @@
-import { cargarPartials } from './partials.js';
+import './proteccion.js';
+import './main.js';
+
 import { obtenerRecomendaciones } from './datos.js';
 
-cargarPartials();
 
 const contenedor = document.querySelector('#lista');
 const mensajeVacio = document.querySelector('#mensaje-vacio');
