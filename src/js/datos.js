@@ -235,28 +235,6 @@ const lotes = [
     Fecha_Preferente: '2026-11-12', Cantidad_Inicial: 20, Stock: 12 }
 ];
 
-const donaciones = [
-  { ID_Donacion: 1, Fecha_Donacion: '2026-11-03', Cantidad: 20, Estado: 'Entregada',
-    Observaciones: 'Arroz en buen estado.', ID_Comercio: 1, ID_Organizacion: 1 },
-  { ID_Donacion: 2, Fecha_Donacion: '2026-11-10', Cantidad: 12, Estado: 'Pendiente',
-    Observaciones: '', ID_Comercio: 1, ID_Organizacion: 2 },
-  { ID_Donacion: 3, Fecha_Donacion: '2026-11-05', Cantidad: 8, Estado: 'Entregada',
-    Observaciones: 'Verdura de temporada.', ID_Comercio: 2, ID_Organizacion: 3 },
-  { ID_Donacion: 4, Fecha_Donacion: '2026-11-12', Cantidad: 6, Estado: 'Entregada',
-    Observaciones: 'Huevo cercano a su fecha de consumo preferente.', ID_Comercio: 1, ID_Organizacion: 1 },
-  { ID_Donacion: 5, Fecha_Donacion: '2026-11-16', Cantidad: 5, Estado: 'Pendiente',
-    Observaciones: 'Frijol a granel.', ID_Comercio: 2, ID_Organizacion: 2 }
-];
-
-const detallesDonaciones = [
-  { ID_Detalle_Donacion: 1, ID_Donacion: 1, ID_Lote: 1, Cantidad: 20, Unidad_Medida: 'kg' },
-  { ID_Detalle_Donacion: 2, ID_Donacion: 2, ID_Lote: 2, Cantidad: 5, Unidad_Medida: 'kg' },
-  { ID_Detalle_Donacion: 3, ID_Donacion: 2, ID_Lote: 3, Cantidad: 7, Unidad_Medida: 'pieza' },
-  { ID_Detalle_Donacion: 4, ID_Donacion: 3, ID_Lote: 5, Cantidad: 8, Unidad_Medida: 'kg' },
-  { ID_Detalle_Donacion: 5, ID_Donacion: 4, ID_Lote: 3, Cantidad: 6, Unidad_Medida: 'pieza' },
-  { ID_Detalle_Donacion: 6, ID_Donacion: 5, ID_Lote: 4, Cantidad: 5, Unidad_Medida: 'kg' }
-];
-
 // ---- Quién inició sesión ----
 const sesion = obtenerUsuario();
 const ID_USUARIO_ACTUAL = sesion?.id ?? 0;
@@ -387,20 +365,6 @@ export async function obtenerInventario(id) {
   return i ? agregarAlimento(i) : undefined;
 }
 
-// ---- Comercio: donaciones ----
-export async function obtenerDonaciones() {
-  return donaciones
-    .filter((d) => d.ID_Comercio === ID_COMERCIO_ACTUAL)
-    .map(agregarOrganizacion);
-}
-
-export async function obtenerDonacion(id) {
-  const d = donaciones.find(
-    (item) => item.ID_Donacion === Number(id) && item.ID_Comercio === ID_COMERCIO_ACTUAL
-  );
-  return d ? agregarOrganizacion(d) : undefined;
-}
-
 // ---- Usuario actual (para Perfil) ----
 export async function obtenerUsuarioActual() {
   const usuario = usuarios.find((u) => u.ID_Usuario === ID_USUARIO_ACTUAL);
@@ -486,45 +450,6 @@ export async function obtenerLotes() {
 
 export async function obtenerLote(id) {
   return lotesDeMiComercio().find((lote) => lote.ID_Lote === Number(id));
-}
-
-// ---- Qué alimentos incluye una donación ----
-export async function obtenerDetallesDonacion(idDonacion) {
-  return detallesDonaciones
-    .filter((detalle) => detalle.ID_Donacion === Number(idDonacion))
-    .map((detalle) => {
-      const lote = lotes.find((l) => l.ID_Lote === detalle.ID_Lote);
-      const inventario = inventarios.find((i) => i.ID_Inventario === lote?.ID_Inventario);
-      const alimento = alimentos.find((a) => a.ID_Alimento === inventario?.ID_Alimento);
-      return { ...detalle, Nombre_Alimento: alimento?.Nombre_Alimento ?? 'Desconocido' };
-    });
-}
-
-// ---- Organización: donaciones recibidas ----
-function donacionesDeMiOrganizacion() {
-  return donaciones.filter((d) => d.ID_Organizacion === ID_ORGANIZACION_ACTUAL);
-}
-
-function agregarComercio(donacion) {
-  const comercio = comercios.find((c) => c.ID_Comercio === donacion.ID_Comercio);
-  return { ...donacion, Nombre_Comercio: comercio ? comercio.Nombre_Comercio : 'Desconocido' };
-}
-
-export async function obtenerDonacionesRecibidas() {
-  return donacionesDeMiOrganizacion().map(agregarComercio);
-}
-
-export async function obtenerDonacionRecibida(id) {
-  const donacion = donacionesDeMiOrganizacion().find((d) => d.ID_Donacion === Number(id));
-  return donacion ? agregarComercio(donacion) : undefined;
-}
-
-export async function confirmarRecepcion(id) {
-  const donacion = donacionesDeMiOrganizacion().find((d) => d.ID_Donacion === Number(id));
-  if (donacion?.Estado === 'Pendiente') {
-    donacion.Estado = 'Entregada';
-  }
-  return donacion ? agregarComercio(donacion) : undefined;
 }
 
 // ---- Organización: beneficiarios (familias) ----
@@ -670,4 +595,84 @@ export async function guardarMiPerfil(datos) {
   );
   const actual = await obtenerSiExiste(rutas.mio);
   return actual ? api.put(rutas.mio, limpios) : api.post(rutas.crear, limpios);
+}
+
+// ---- Donaciones (API) ----
+// Ciclo de una donación: disponible -> asignada -> entregada
+export const ESTADOS_DONACION = {
+  disponible: 'Disponible',
+  asignada: 'Asignada',
+  entregada: 'Entregada',
+};
+
+export const ESTADOS_RECLAMO = {
+  solicitado: 'En espera',
+  aceptado: 'Aceptado',
+  rechazado: 'No asignado',
+  cancelado: 'Cancelado',
+};
+
+// Comercio: sus donaciones y lo que se necesita para crearlas y asignarlas
+export async function obtenerDonaciones() {
+  return api.get('/api/donations/mine');
+}
+
+export async function obtenerDonacion(id) {
+  return api.get(`/api/donations/${id}`);
+}
+
+export async function obtenerDetallesDonacion(id) {
+  return api.get(`/api/donations/${id}/details`);
+}
+
+export async function obtenerReclamosDonacion(id) {
+  return api.get(`/api/donations/${id}/claims`);
+}
+
+export async function aceptarSiguienteReclamo(id) {
+  return api.post(`/api/donations/${id}/claims/accept-next`);
+}
+
+// Sin id se crea (POST); con id se edita (PUT)
+export async function guardarDonacion(datos, id) {
+  return id ? api.put(`/api/donations/${id}`, datos) : api.post('/api/donations', datos);
+}
+
+export async function eliminarDonacion(id) {
+  return api.delete(`/api/donations/${id}`);
+}
+
+// Alimentos activos del catálogo, para los select de la donación
+export async function obtenerAlimentosActivos() {
+  return api.get('/api/foods?estado=activo');
+}
+
+// Organización: a cada donación se le pega el estado del reclamo propio (o null)
+async function conMiReclamo(donaciones) {
+  const reclamos = await api.get('/api/donations/claims/mine');
+  return donaciones.map((donacion) => ({
+    ...donacion,
+    miReclamo: reclamos.find((r) => r.idDonacion === donacion.idDonacion)?.estado ?? null,
+  }));
+}
+
+export async function obtenerDonacionesDisponibles() {
+  return conMiReclamo(await api.get('/api/donations?estado=disponible'));
+}
+
+export async function obtenerDonacionesRecibidas() {
+  return api.get('/api/donations/received');
+}
+
+export async function obtenerDonacionRecibida(id) {
+  const [donacion] = await conMiReclamo([await api.get(`/api/donations/${id}`)]);
+  return donacion;
+}
+
+export async function reclamarDonacion(id) {
+  return api.post(`/api/donations/${id}/claims`, {});
+}
+
+export async function confirmarRecepcion(id) {
+  return api.put(`/api/donations/${id}/receive`);
 }
