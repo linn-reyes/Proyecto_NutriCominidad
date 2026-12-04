@@ -142,7 +142,7 @@
 
 @media (min-width: 600px) {
   .formulario__ingrediente {
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr auto;
     align-items: end;
   }
 }
