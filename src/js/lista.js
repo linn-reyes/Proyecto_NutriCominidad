@@ -1,5 +1,5 @@
-import './proteccion.js';
-import './main.js';
+import "./proteccion.js";
+import "./main.js";
 
 import {
   obtenerRecetas,
@@ -15,9 +15,9 @@ import {
   obtenerTodasOrganizaciones,
   obtenerCatalogoAlimentos,
   obtenerCategoriasConConteo,
-  obtenerMisAlergias
+  obtenerMisAlergias,
+  ESTADOS_ORGANIZACION,
 } from "./datos.js";
-
 
 const modulo = document.body.dataset.modulo;
 const lista = document.querySelector("#lista");
@@ -136,33 +136,55 @@ const modulos = {
       d.Estado,
     ],
   },
-    "organizaciones-admin": {
+  "organizaciones-admin": {
     obtener: obtenerTodasOrganizaciones,
-    id: "ID_Organizacion",
+    id: "idOrganizacion",
     detalle: "organizacion-detalle-admin.html",
-    columnas: (o) => [o.Nombre_Org, o.Tipo_Org, o.Responsable, o.Estatus_Org],
-    clase: (o) => (o.Estatus_Org === "Pendiente" ? "tabla__fila--preferente" : undefined),
+    columnas: (o) => [
+      o.nombreOrganizacion,
+      o.tipoOrganizacion || "Sin tipo",
+      o.responsable || "Sin responsable",
+      ESTADOS_ORGANIZACION[o.estado],
+    ],
+    clase: (o) =>
+      o.estado === "pendiente" ? "tabla__fila--preferente" : undefined,
   },
-    "alimentos-admin": {
+  "alimentos-admin": {
     obtener: obtenerCatalogoAlimentos,
     id: "ID_Alimento",
     detalle: "alimento-detalle-admin.html",
-    columnas: (a) => [a.Nombre_Alimento, a.Nombre_Categoria, a.Unidad_Medida, `${a.Calorias} kcal`, a.Estado],
+    columnas: (a) => [
+      a.Nombre_Alimento,
+      a.Nombre_Categoria,
+      a.Unidad_Medida,
+      `${a.Calorias} kcal`,
+      a.Estado,
+    ],
   },
   "categorias-admin": {
     obtener: obtenerCategoriasConConteo,
     id: "ID_Categoria",
     detalle: "categoria-form-admin.html",
     textoEnlace: "Editar",
-    columnas: (c) => [c.Nombre_Categoria, c.Descripcion, c.Total_Alimentos, c.Estado],
+    columnas: (c) => [
+      c.Nombre_Categoria,
+      c.Descripcion,
+      c.Total_Alimentos,
+      c.Estado,
+    ],
   },
-    "recetas-admin": {
+  "recetas-admin": {
     obtener: obtenerRecetas,
     id: "ID_Receta",
     detalle: "receta-detalle-admin.html",
-    columnas: (r) => [r.Nombre_Receta, `${r.Tiempo_Preparacion} min`, r.Porciones, `$${r.Costo}`],
+    columnas: (r) => [
+      r.Nombre_Receta,
+      `${r.Tiempo_Preparacion} min`,
+      r.Porciones,
+      `$${r.Costo}`,
+    ],
   },
-    alergias: {
+  alergias: {
     obtener: obtenerMisAlergias,
     id: "ID_Alergia",
     detalle: "alergia-form-cli.html",

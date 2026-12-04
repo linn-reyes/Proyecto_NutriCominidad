@@ -19,7 +19,8 @@ import {
   obtenerOrganizacionAdmin,
   cambiarEstatusOrganizacion,
   obtenerAlimento,
-  obtenerPerfil
+  obtenerPerfil, 
+  ESTADOS_ORGANIZACION
 } from "./datos.js";
 
 
@@ -134,15 +135,13 @@ const modulos = {
   },
   "organizaciones-admin": {
     obtener: obtenerOrganizacionAdmin,
-    titulo: (o) => o.Nombre_Org,
+    titulo: (o) => o.nombreOrganizacion,
     campos: (o) => [
-      ["Estatus", o.Estatus_Org],
-      ["Tipo", o.Tipo_Org],
-      ["Responsable", o.Responsable],
-      ["Teléfono", o.Telefono_Org],
-      ["Correo", o.Correo_Org],
-      ["Dirección", `${o.Calle_Org} ${o.Numero_Org}, ${o.Nombre_Colonia}`],
-      ["Cuenta que la registró", o.Cuenta],
+      ["Estado", ESTADOS_ORGANIZACION[o.estado]],
+      ["Tipo", o.tipoOrganizacion || "Sin tipo"],
+      ["Responsable", o.responsable || "Sin responsable"],
+      ["Dirección", o.direccion || "Sin dirección"],
+      ["Cuenta que la registró", `Usuario #${o.idUsuario}`],
     ],
   },
     "alimentos-admin": {
@@ -270,7 +269,7 @@ function prepararConfirmacion(config, registro) {
 }
 
 function prepararValidacion(config, registro) {
-  if (registro.Estatus_Org !== "Pendiente") {
+  if (registro.estado !== "pendiente") {
     return; // ya se validó: los botones se quedan ocultos
   }
 
@@ -278,22 +277,32 @@ function prepararValidacion(config, registro) {
   const botonRechazar = document.querySelector("#boton-rechazar");
   const mensaje = document.querySelector("#mensaje-validacion");
 
-  async function validar(nuevoEstatus) {
-    const actualizada = await cambiarEstatusOrganizacion(id, nuevoEstatus);
-    pintarDatos(config, actualizada);
-    botonAprobar.hidden = true;
-    botonRechazar.hidden = true;
-    mensaje.textContent =
-      nuevoEstatus === "Activa"
-        ? "Organización aprobada. Ya puede recibir donaciones."
-        : "Organización rechazada.";
+  async function validar(estado) {
+    // Mientras la API responde, no se puede volver a picar
+    botonAprobar.disabled = true;
+    botonRechazar.disabled = true;
+
+    try {
+      const actualizada = await cambiarEstatusOrganizacion(id, estado);
+      pintarDatos(config, actualizada);
+      botonAprobar.hidden = true;
+      botonRechazar.hidden = true;
+      mensaje.textContent =
+        estado === "activo"
+          ? "Organización aprobada. Ya puede reclamar donaciones."
+          : "Organización rechazada.";
+    } catch (error) {
+      mensaje.textContent = error.message; // el mensaje que regresa la API
+      botonAprobar.disabled = false;
+      botonRechazar.disabled = false;
+    }
     mensaje.hidden = false;
   }
 
   botonAprobar.hidden = false;
   botonRechazar.hidden = false;
-  botonAprobar.addEventListener("click", () => validar("Activa"));
-  botonRechazar.addEventListener("click", () => validar("Rechazada"));
+  botonAprobar.addEventListener("click", () => validar("activo"));
+  botonRechazar.addEventListener("click", () => validar("rechazado"));
 }
 
 async function mostrarDetalle() {
