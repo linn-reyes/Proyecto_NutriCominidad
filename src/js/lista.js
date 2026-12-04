@@ -10,6 +10,7 @@ import {
   obtenerInventarios,
   obtenerDonaciones,
   obtenerDonacionesRecibidas,
+  obtenerDonacionesDisponibles,
   obtenerLotes,
   obtenerBeneficiarios,
   obtenerTodasOrganizaciones,
@@ -17,6 +18,8 @@ import {
   obtenerCategoriasConConteo,
   obtenerMisAlergias,
   ESTADOS_ORGANIZACION,
+  ESTADOS_DONACION,
+  ESTADOS_RECLAMO,
 } from "./datos.js";
 
 const modulo = document.body.dataset.modulo;
@@ -97,9 +100,14 @@ const modulos = {
   },
   donaciones: {
     obtener: obtenerDonaciones,
-    id: "ID_Donacion",
+    id: "idDonacion",
     detalle: "donacion-detalle-com.html",
-    columnas: (d) => [d.Fecha_Donacion, d.Nombre_Org, d.Cantidad, d.Estado],
+    columnas: (d) => [
+      d.fechaDonacion,
+      d.nombreOrganizacion ?? "Sin asignar",
+      d.cantidadTotal,
+      ESTADOS_DONACION[d.estado],
+    ],
   },
   beneficiarios: {
     obtener: obtenerBeneficiarios,
@@ -127,13 +135,24 @@ const modulos = {
   },
   "donaciones-org": {
     obtener: obtenerDonacionesRecibidas,
-    id: "ID_Donacion",
+    id: "idDonacion",
     detalle: "donacion-detalle-org.html",
     columnas: (d) => [
-      d.Fecha_Donacion,
-      d.Nombre_Comercio,
-      d.Cantidad,
-      d.Estado,
+      d.fechaDonacion,
+      d.nombreComercial,
+      d.cantidadTotal,
+      ESTADOS_DONACION[d.estado],
+    ],
+  },
+  "donaciones-disponibles": {
+    obtener: obtenerDonacionesDisponibles,
+    id: "idDonacion",
+    detalle: "donacion-detalle-org.html",
+    columnas: (d) => [
+      d.fechaDonacion,
+      d.nombreComercial,
+      d.cantidadTotal,
+      d.miReclamo ? ESTADOS_RECLAMO[d.miReclamo] : "Sin reclamar",
     ],
   },
   "organizaciones-admin": {
