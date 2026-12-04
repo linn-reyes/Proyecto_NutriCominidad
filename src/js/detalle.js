@@ -343,4 +343,14 @@ async function mostrarDetalle() {
   }
 }
 
-await mostrarDetalle();
+// Si la API falla (por ejemplo, 404 "no existe"), se muestra su mensaje
+try {
+  await mostrarDetalle();
+} catch (error) {
+  const aviso = document.querySelector("#mensaje-no-existe");
+  aviso.textContent = error.message;
+  aviso.hidden = false;
+  document.querySelectorAll(".detalle").forEach((seccion) => {
+    seccion.hidden = true;
+  });
+}
