@@ -13,7 +13,7 @@
     <div id="header-container"></div>
 
     <main class="main">
-        <a class="main__volver" href="donaciones-org.html">&larr; Volver a donaciones recibidas</a>
+        <a class="main__volver" href="donaciones-org.html">&larr; Volver a donaciones</a>
 
         <p class="mensaje" id="mensaje-no-existe" hidden>La donación no existe.</p>
 
@@ -21,9 +21,10 @@
             <h2 class="detalle__titulo" id="titulo">Detalle de la donación</h2>
             <dl class="detalle__datos" id="datos"></dl>
             <div class="detalle__acciones">
+                <button class="detalle__boton" id="boton-reclamar" type="button" hidden>Reclamar donación</button>
                 <button class="detalle__boton" id="boton-confirmar" type="button" hidden>Confirmar recepción</button>
             </div>
-            <p class="mensaje" id="mensaje-confirmado" role="status" hidden>Recepción confirmada.</p>
+            <p class="mensaje" id="mensaje-accion" role="status" hidden></p>
         </section>
 
         <section class="detalle" id="seccion-alimentos">
@@ -35,7 +36,7 @@
                         <tr>
                             <th>Alimento</th>
                             <th>Cantidad</th>
-                            <th>Unidad</th>
+                            <th>Caducidad</th>
                         </tr>
                     </thead>
                     <tbody id="alimentos-donados"></tbody>

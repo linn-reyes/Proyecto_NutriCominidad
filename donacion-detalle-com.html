@@ -21,8 +21,48 @@
             <h2 class="detalle__titulo" id="titulo">Detalle de la donación</h2>
             <dl class="detalle__datos" id="datos"></dl>
             <div class="detalle__acciones">
-                <a class="detalle__boton" id="boton-editar" href="donacion-form-com.html">Editar</a>
+                <a class="detalle__boton" id="boton-editar" href="donacion-form-com.html" hidden>Editar</a>
+                <button class="detalle__boton detalle__boton--secundario" id="boton-eliminar" type="button" hidden>Eliminar</button>
             </div>
+        </section>
+
+        <section class="detalle" id="seccion-alimentos">
+            <h3 class="detalle__subtitulo">Alimentos donados</h3>
+            <p class="mensaje" id="mensaje-sin-alimentos" hidden>Esta donación no tiene alimentos registrados.</p>
+            <div class="tabla">
+                <table class="tabla__tabla">
+                    <thead>
+                        <tr>
+                            <th>Alimento</th>
+                            <th>Cantidad</th>
+                            <th>Caducidad</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alimentos-donados"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="detalle" id="seccion-reclamos">
+            <h3 class="detalle__subtitulo">Organizaciones que la reclamaron</h3>
+            <p class="mensaje" id="mensaje-sin-reclamos" hidden>Todavía ninguna organización la ha reclamado.</p>
+            <div class="tabla">
+                <table class="tabla__tabla">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Organización</th>
+                            <th>Fecha del reclamo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reclamos"></tbody>
+                </table>
+            </div>
+            <div class="detalle__acciones">
+                <button class="detalle__boton" id="boton-aceptar" type="button" hidden>Asignar a la primera en la fila</button>
+            </div>
+            <p class="mensaje" id="mensaje-accion" role="status" hidden></p>
         </section>
     </main>
 

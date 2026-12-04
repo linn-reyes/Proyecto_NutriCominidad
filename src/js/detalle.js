@@ -14,6 +14,10 @@ import {
   obtenerDonacionRecibida,
   obtenerDetallesDonacion,
   confirmarRecepcion,
+  obtenerReclamosDonacion,
+  aceptarSiguienteReclamo,
+  eliminarDonacion,
+  reclamarDonacion,
   obtenerBeneficiario,
   obtenerLote,
   obtenerOrganizacionAdmin,
@@ -21,7 +25,9 @@ import {
   obtenerAlimento,
   obtenerPerfil, 
   ESTADOS_ORGANIZACION,
-  ROLES_TEXTO
+  ROLES_TEXTO,
+  ESTADOS_DONACION,
+  ESTADOS_RECLAMO,
 } from "./datos.js";
 
 
@@ -129,12 +135,12 @@ const modulos = {
   },
   donaciones: {
     obtener: obtenerDonacion,
-    titulo: (d) => `Donación del ${d.Fecha_Donacion}`,
+    titulo: (d) => `Donación del ${d.fechaDonacion}`,
     campos: (d) => [
-      ["Organización", d.Nombre_Org],
-      ["Cantidad total", d.Cantidad],
-      ["Estado", d.Estado],
-      ["Observaciones", d.Observaciones || "Sin observaciones"],
+      ["Estado", ESTADOS_DONACION[d.estado]],
+      ["Asignada a", d.nombreOrganizacion ?? "Todavía sin asignar"],
+      ["Cantidad total", d.cantidadTotal],
+      ["Observaciones", d.observaciones || "Sin observaciones"],
     ],
   },
   beneficiarios: {
@@ -162,13 +168,13 @@ const modulos = {
   },
   "donaciones-org": {
     obtener: obtenerDonacionRecibida,
-    titulo: (d) => `Donación de ${d.Nombre_Comercio}`,
+    titulo: (d) => `Donación de ${d.nombreComercial}`,
     campos: (d) => [
-      ["Fecha", d.Fecha_Donacion],
-      ["Comercio", d.Nombre_Comercio],
-      ["Cantidad total", d.Cantidad],
-      ["Estado", d.Estado],
-      ["Observaciones", d.Observaciones || "Sin observaciones"],
+      ["Fecha", d.fechaDonacion],
+      ["Estado", ESTADOS_DONACION[d.estado]],
+      ["Mi reclamo", d.miReclamo ? ESTADOS_RECLAMO[d.miReclamo] : "Sin reclamar"],
+      ["Cantidad total", d.cantidadTotal],
+      ["Observaciones", d.observaciones || "Sin observaciones"],
     ],
   },
   "organizaciones-admin": {
@@ -275,28 +281,120 @@ async function mostrarAlimentosDonados() {
   alimentos.forEach((alimento) => {
     const fila = document.createElement("tr");
     fila.append(
-      crearCelda(alimento.Nombre_Alimento),
-      crearCelda(alimento.Cantidad),
-      crearCelda(alimento.Unidad_Medida),
+      crearCelda(alimento.nombreAlimento),
+      crearCelda(alimento.cantidad),
+      crearCelda(alimento.fechaCaducidad ?? "Sin fecha"),
     );
     cuerpo.appendChild(fila);
   });
 }
 
-function prepararConfirmacion(config, registro) {
-  if (registro.Estado !== "Pendiente") {
-    return; // si ya se entregó, el botón se queda oculto
-  }
-
-  const boton = document.querySelector("#boton-confirmar");
+// Un botón que llama a la API. Si sale bien, se vuelven a pedir los datos
+// para que la página muestre el estado nuevo; si falla, se muestra el mensaje de la API
+function activarAccion(config, selector, accion, textoExito, despues) {
+  const boton = document.querySelector(selector);
+  const mensaje = document.querySelector("#mensaje-accion");
   boton.hidden = false;
 
   boton.addEventListener("click", async () => {
-    const actualizada = await confirmarRecepcion(id);
-    pintarDatos(config, actualizada);
-    boton.hidden = true;
-    document.querySelector("#mensaje-confirmado").hidden = false;
+    boton.disabled = true; // mientras la API responde, no se puede volver a picar
+    try {
+      await accion(id);
+      pintarDatos(config, await config.obtener(id));
+      await despues?.();
+      boton.hidden = true;
+      mensaje.textContent = textoExito;
+    } catch (error) {
+      mensaje.textContent = error.message;
+      boton.disabled = false;
+    }
+    mensaje.hidden = false;
   });
+}
+
+// ---- Comercio: quién reclamó la donación, en orden de llegada ----
+async function mostrarReclamos() {
+  const reclamos = await obtenerReclamosDonacion(id);
+  const cuerpo = document.querySelector("#reclamos");
+  cuerpo.replaceChildren();
+
+  const hayReclamos = reclamos.length > 0;
+  document.querySelector("#seccion-reclamos .tabla").hidden = !hayReclamos;
+  document.querySelector("#mensaje-sin-reclamos").hidden = hayReclamos;
+
+  reclamos.forEach((reclamo, posicion) => {
+    const fila = document.createElement("tr");
+    fila.append(
+      crearCelda(posicion + 1),
+      crearCelda(reclamo.nombreOrganizacion),
+      crearCelda(reclamo.fechaReclamo.replace("T", " ").slice(0, 16)),
+      crearCelda(ESTADOS_RECLAMO[reclamo.estado]),
+    );
+    cuerpo.appendChild(fila);
+  });
+  return reclamos;
+}
+
+async function prepararDonacionComercio(config, registro) {
+  await mostrarAlimentosDonados();
+  const reclamos = await mostrarReclamos();
+
+  // Solo una donación disponible se edita, se elimina o se asigna
+  if (registro.estado !== "disponible") {
+    return;
+  }
+
+  document.querySelector("#boton-editar").hidden = false;
+
+  const botonEliminar = document.querySelector("#boton-eliminar");
+  botonEliminar.hidden = false;
+  botonEliminar.addEventListener("click", async () => {
+    botonEliminar.disabled = true;
+    try {
+      await eliminarDonacion(id);
+      window.location.href = "donaciones-com.html";
+    } catch (error) {
+      const mensaje = document.querySelector("#mensaje-accion");
+      mensaje.textContent = error.message;
+      mensaje.hidden = false;
+      botonEliminar.disabled = false;
+    }
+  });
+
+  if (reclamos.some((reclamo) => reclamo.estado === "solicitado")) {
+    activarAccion(
+      config,
+      "#boton-aceptar",
+      aceptarSiguienteReclamo,
+      "Donación asignada a la primera organización que la reclamó.",
+      async () => {
+        await mostrarReclamos();
+        // Ya asignada: no se puede editar ni eliminar
+        document.querySelector("#boton-editar").hidden = true;
+        botonEliminar.hidden = true;
+      },
+    );
+  }
+}
+
+// ---- Organización: reclamar una disponible o confirmar una asignada ----
+function prepararDonacionOrganizacion(config, registro) {
+  if (registro.estado === "disponible" && !registro.miReclamo) {
+    activarAccion(
+      config,
+      "#boton-reclamar",
+      reclamarDonacion,
+      "Reclamo enviado. El comercio la asigna en orden de llegada.",
+    );
+  }
+  if (registro.estado === "asignada" && registro.miReclamo === "aceptado") {
+    activarAccion(
+      config,
+      "#boton-confirmar",
+      confirmarRecepcion,
+      "Recepción confirmada.",
+    );
+  }
 }
 
 function prepararValidacion(config, registro) {
@@ -363,9 +461,12 @@ async function mostrarDetalle() {
   if (modulo === "preferencias") {
     await mostrarAlergias(registro.ID_Usuario);
   }
+  if (modulo === "donaciones") {
+    await prepararDonacionComercio(config, registro);
+  }
   if (modulo === "donaciones-org") {
     await mostrarAlimentosDonados();
-    prepararConfirmacion(config, registro);
+    prepararDonacionOrganizacion(config, registro);
   }
 
   // "Donar este lote" lleva el lote al formulario de donación

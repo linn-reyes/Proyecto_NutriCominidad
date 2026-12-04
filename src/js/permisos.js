@@ -40,6 +40,7 @@ export const permisos = {
   'beneficiarios-org': ['organizacion'],
   'beneficiario-detalle-org': ['organizacion'],
   'beneficiario-form-org': ['organizacion'],
+  'donaciones-disponibles-org': ['organizacion'],
   // Administrador
   'home-admin': ['admin'],
   'organizaciones-admin': ['admin'],
