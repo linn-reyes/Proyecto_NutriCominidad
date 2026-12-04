@@ -1,0 +1,42 @@
+@import './login.css';
+
+/* Cada perfil es un fieldset sin el borde que el navegador le pone */
+.formulario__perfil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formulario__perfil[hidden] {
+  display: none;
+}
+
+.formulario__leyenda {
+  margin-bottom: var(--espacio-xs);
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-verde);
+}
+
+.aviso {
+  padding: var(--espacio-s);
+  border-radius: var(--radio);
+  background-color: var(--color-verde-claro);
+  color: var(--color-texto);
+}
+
+.seccion__pie {
+  margin: var(--espacio-m) 0 0;
+  text-align: center;
+  color: var(--color-texto-suave);
+}
+
+.seccion__enlace {
+  font-weight: 700;
+  color: var(--color-verde);
+}

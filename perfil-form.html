@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NutriComunidad - Editar mis datos</title>
+    <link rel="stylesheet" href="./src/css/formulario.css" />
+  </head>
+
+  <body data-modulo="perfil">
+    <div id="header-container"></div>
+
+    <main class="main">
+      <a class="main__volver" href="perfil.html">&larr; Volver a mi perfil</a>
+
+      <section class="seccion">
+        <h2 class="seccion__titulo" id="titulo">Editar mi perfil</h2>
+        <p class="seccion__texto">
+          Mantén actualizados los datos de tu comercio, organización o familia.
+          Tu nombre y correo de la cuenta no se cambian aquí.
+        </p>
+
+        <form class="formulario" id="formulario" action="#" method="post">
+          <!-- formulario.js deja solo la sección del rol de la cuenta -->
+          <fieldset class="formulario__grupo" data-perfil="comercio">
+            <legend class="formulario__etiqueta">Mi comercio</legend>
+
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombreComercial">Nombre comercial:</label>
+              <input class="formulario__input" type="text" id="nombreComercial"
+                name="nombreComercial" maxlength="120" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipoComercio">Tipo de comercio:</label>
+              <input class="formulario__input" type="text" id="tipoComercio"
+                name="tipoComercio" maxlength="60" placeholder="Ej. Mercado, panadería" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="razonSocial">Razón social:</label>
+              <input class="formulario__input" type="text" id="razonSocial"
+                name="razonSocial" maxlength="150" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccionComercio">Dirección:</label>
+              <input class="formulario__input" type="text" id="direccionComercio"
+                name="direccion" maxlength="200" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="coloniaComercio">Colonia:</label>
+              <input class="formulario__input" type="text" id="coloniaComercio"
+                name="colonia" maxlength="100" />
+            </div>
+          </fieldset>
+
+          <fieldset class="formulario__grupo" data-perfil="organizacion">
+            <legend class="formulario__etiqueta">Mi organización</legend>
+
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombreOrganizacion">Nombre de la organización:</label>
+              <input class="formulario__input" type="text" id="nombreOrganizacion"
+                name="nombreOrganizacion" maxlength="120" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipoOrganizacion">Tipo de organización:</label>
+              <input class="formulario__input" type="text" id="tipoOrganizacion"
+                name="tipoOrganizacion" maxlength="60" placeholder="Ej. Banco de alimentos" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="responsable">Responsable:</label>
+              <input class="formulario__input" type="text" id="responsable"
+                name="responsable" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccionOrganizacion">Dirección:</label>
+              <input class="formulario__input" type="text" id="direccionOrganizacion"
+                name="direccion" maxlength="200" />
+            </div>
+          </fieldset>
+
+          <fieldset class="formulario__grupo" data-perfil="beneficiario">
+            <legend class="formulario__etiqueta">Mi familia</legend>
+
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="numeroIntegrantes">Número de integrantes:</label>
+              <input class="formulario__input" type="number" id="numeroIntegrantes"
+                name="numeroIntegrantes" min="1" max="30" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="coloniaBeneficiario">Colonia:</label>
+              <input class="formulario__input" type="text" id="coloniaBeneficiario"
+                name="colonia" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="calle">Calle:</label>
+              <input class="formulario__input" type="text" id="calle"
+                name="calle" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="numero">Número:</label>
+              <input class="formulario__input" type="text" id="numero"
+                name="numero" maxlength="15" />
+            </div>
+          </fieldset>
+
+          <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
+
+          <div class="formulario__acciones">
+            <button class="formulario__boton" type="submit">Guardar</button>
+            <a class="formulario__cancelar" href="perfil.html">Cancelar</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="./src/js/formulario.js"></script>
+  </body>
+</html>

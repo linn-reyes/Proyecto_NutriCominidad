@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriComunidad - Familia</title>
+    <link rel="stylesheet" href="./src/css/formulario.css">
+</head>
+
+<body data-modulo="beneficiarios">
+
+    <div id="header-container"></div>
+
+    <main class="main">
+        <a class="main__volver" href="beneficiarios-org.html">&larr; Volver a familias</a>
+
+        <section class="seccion">
+            <h2 class="seccion__titulo" id="titulo">Registrar familia</h2>
+            <p class="seccion__texto">Registra a una familia que no tiene cuenta propia para atenderla desde tu organización.</p>
+
+            <form class="formulario" id="formulario" action="#" method="post">
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="nombre">Nombre:</label>
+                    <input class="formulario__input" type="text" id="nombre" name="nombre" maxlength="100" required>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="apellido">Apellido paterno:</label>
+                    <input class="formulario__input" type="text" id="apellido" name="apellido" maxlength="80">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="apellidoMaterno">Apellido materno:</label>
+                    <input class="formulario__input" type="text" id="apellidoMaterno" name="apellidoMaterno" maxlength="80">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="telefono">Teléfono:</label>
+                    <input class="formulario__input" type="tel" id="telefono" name="telefono" maxlength="20">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="correo">Correo:</label>
+                    <input class="formulario__input" type="email" id="correo" name="correo" maxlength="120">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="numeroIntegrantes">Integrantes de la familia:</label>
+                    <input class="formulario__input" type="number" id="numeroIntegrantes" name="numeroIntegrantes" min="1" required>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="colonia">Colonia:</label>
+                    <input class="formulario__input" type="text" id="colonia" name="colonia" maxlength="100">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="calle">Calle:</label>
+                    <input class="formulario__input" type="text" id="calle" name="calle" maxlength="100">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="numero">Número:</label>
+                    <input class="formulario__input" type="text" id="numero" name="numero" maxlength="15">
+                </div>
+
+                <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
+
+                <div class="formulario__acciones">
+                    <button class="formulario__boton" type="submit">Guardar</button>
+                    <a class="formulario__cancelar" href="beneficiarios-org.html">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="./src/js/formulario.js"></script>
+</body>
+
+</html>

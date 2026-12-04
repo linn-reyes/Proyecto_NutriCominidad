@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NutriComunidad - Receta</title>
+    <link rel="stylesheet" href="./src/css/formulario.css" />
+  </head>
+
+  <body data-modulo="recetas-admin">
+    <div id="header-container"></div>
+
+    <main class="main">
+      <a class="main__volver" href="recetas-admin.html"
+        >&larr; Volver a recetas</a
+      >
+
+      <section class="seccion">
+        <h2 class="seccion__titulo" id="titulo">Agregar receta</h2>
+        <p class="seccion__texto">
+          Registra una receta económica con los alimentos del catálogo.
+        </p>
+
+        <form class="formulario" id="formulario" action="#" method="post">
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="nombreReceta"
+              >Nombre:</label
+            >
+            <input
+              class="formulario__input"
+              type="text"
+              id="nombreReceta"
+              name="nombreReceta"
+              minlength="3"
+              maxlength="120"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="descripcion"
+              >Descripción:</label
+            >
+            <textarea
+              class="formulario__input"
+              id="descripcion"
+              name="descripcion"
+              rows="2"
+              maxlength="300"
+              required
+            ></textarea>
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="tiempoPreparacion"
+              >Tiempo de preparación (minutos):</label
+            >
+            <input
+              class="formulario__input"
+              type="number"
+              id="tiempoPreparacion"
+              name="tiempoPreparacion"
+              min="1"
+              max="600"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="porciones"
+              >Porciones:</label
+            >
+            <input
+              class="formulario__input"
+              type="number"
+              id="porciones"
+              name="porciones"
+              min="1"
+              max="50"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="costoEstimado"
+              >Costo estimado (pesos):</label
+            >
+            <input
+              class="formulario__input"
+              type="number"
+              id="costoEstimado"
+              name="costoEstimado"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="propuesta"
+              >Propuesta (cuándo y cómo servirla):</label
+            >
+            <textarea
+              class="formulario__input"
+              id="propuesta"
+              name="propuesta"
+              rows="2"
+              maxlength="500"
+            ></textarea>
+          </div>
+
+          <fieldset class="formulario__grupo">
+            <legend class="formulario__etiqueta">Ingredientes:</legend>
+            <div id="lista-ingredientes"></div>
+            <button
+              class="formulario__secundario"
+              id="agregar-ingrediente"
+              type="button"
+            >
+              + Agregar ingrediente
+            </button>
+          </fieldset>
+
+          <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
+
+          <div class="formulario__acciones">
+            <button class="formulario__boton" type="submit">Guardar</button>
+            <button
+              class="formulario__secundario"
+              id="boton-eliminar"
+              type="button"
+              hidden
+            >
+              Eliminar
+            </button>
+            <a class="formulario__cancelar" href="recetas-admin.html"
+              >Cancelar</a
+            >
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="./src/js/formulario.js"></script>
+  </body>
+</html>

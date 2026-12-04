@@ -13,49 +13,42 @@
     <div id="header-container"></div>
 
     <main class="main">
-        <a class="main__volver" href="solicitudes-clientes.html">&larr; Volver a solicitudes</a>
+        <a class="main__volver" href="solicitudes-clientes.html">&larr; Volver a mis solicitudes</a>
 
         <section class="seccion">
             <h2 class="seccion__titulo" id="titulo">Nueva solicitud</h2>
-            <p class="seccion__texto">Cuéntanos qué apoyo alimentario necesitas.</p>
+            <p class="seccion__texto">Pide los alimentos que necesitas. Las organizaciones atienden las solicitudes en orden de llegada.</p>
 
             <form class="formulario" id="formulario" action="#" method="post">
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Solicitud">Fecha de solicitud:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Solicitud" name="Fecha_Solicitud" required>
+                    <label class="formulario__etiqueta" for="motivo">Motivo:</label>
+                    <textarea class="formulario__input" id="motivo" name="motivo" rows="2" maxlength="250" required></textarea>
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="ID_Organizacion">Organización:</label>
-                    <select class="formulario__select" id="ID_Organizacion" name="ID_Organizacion" required>
-                        <option value="">Selecciona una organización</option>
-                    </select>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Motivo">Motivo:</label>
-                    <textarea class="formulario__input" id="Motivo" name="Motivo" rows="4" minlength="10" maxlength="300" placeholder="Describe brevemente tu situación" required></textarea>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Integrantes">Número de integrantes de la familia:</label>
-                    <input class="formulario__input" type="number" id="Integrantes" name="Integrantes" min="1" max="20" required>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Prioridad">Prioridad:</label>
-                    <select class="formulario__select" id="Prioridad" name="Prioridad" required>
+                    <label class="formulario__etiqueta" for="prioridad">Prioridad:</label>
+                    <select class="formulario__select" id="prioridad" name="prioridad" required>
                         <option value="">Selecciona una opción</option>
-                        <option value="Baja">Baja</option>
-                        <option value="Media">Media</option>
-                        <option value="Alta">Alta</option>
+                        <option value="baja">Baja</option>
+                        <option value="media">Media</option>
+                        <option value="alta">Alta</option>
                     </select>
                 </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="numeroIntegrantes">Integrantes (opcional):</label>
+                    <input class="formulario__input" type="number" id="numeroIntegrantes" name="numeroIntegrantes" min="1" placeholder="Si lo dejas vacío se usan los de tu perfil">
+                </div>
+
+                <fieldset class="formulario__grupo">
+                    <legend class="formulario__etiqueta">Alimentos que necesitas:</legend>
+                    <div id="lista-alimentos"></div>
+                    <button class="formulario__secundario" id="agregar-alimento" type="button">+ Agregar alimento</button>
+                </fieldset>
 
                 <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
 
                 <div class="formulario__acciones">
                     <button class="formulario__boton" type="submit">Guardar</button>
+                    <button class="formulario__secundario" id="boton-eliminar" type="button" hidden>Eliminar</button>
                     <a class="formulario__cancelar" href="solicitudes-clientes.html">Cancelar</a>
                 </div>
             </form>

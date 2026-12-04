@@ -1,4 +1,6 @@
-import { cargarPartials } from "./partials.js";
+import "./proteccion.js";
+import "./main.js";
+
 import {
   obtenerRecetas,
   obtenerSolicitudes,
@@ -6,86 +8,216 @@ import {
   obtenerSolicitudesOrganizacion,
   obtenerEntregas,
   obtenerInventarios,
-  obtenerDonaciones
-} from './datos.js';
-
-cargarPartials();
+  obtenerDonaciones,
+  obtenerDonacionesRecibidas,
+  obtenerDonacionesDisponibles,
+  obtenerLotes,
+  obtenerBeneficiarios,
+  obtenerTodasOrganizaciones,
+  obtenerCatalogoAlimentos,
+  obtenerCategorias,
+  obtenerMisAlergias,
+  atenderSiguienteSolicitud,
+  ESTADOS_ORGANIZACION,
+  ESTADOS_DONACION,
+  ESTADOS_RECLAMO,
+  ESTADOS_INVENTARIO,
+  ESTADOS_SOLICITUD,
+  ESTADOS_ENTREGA,
+  ESTADOS_CATALOGO,
+} from "./datos.js";
 
 const modulo = document.body.dataset.modulo;
 const lista = document.querySelector("#lista");
 const mensajeVacio = document.querySelector("#mensaje-vacio");
 const tabla = document.querySelector(".tabla");
 
+// Clase CSS de la fila según el aviso de caducidad
+const clasesAviso = {
+  Caducado: "tabla__fila--caducado",
+  "Caduca pronto": "tabla__fila--urgente",
+  "Pasó consumo preferente": "tabla__fila--preferente",
+};
+
 // Qué datos y qué columnas usa cada módulo
 const modulos = {
   recetas: {
     obtener: obtenerRecetas,
-    id: "ID_Receta",
+    id: "idReceta",
     detalle: "receta-detalle-cli.html",
     columnas: (receta) => [
-      receta.Nombre_Receta,
-      `${receta.Tiempo_Preparacion} min`,
-      receta.Porciones,
-      `$${receta.Costo}`,
+      receta.nombreReceta,
+      `${receta.tiempoPreparacion ?? "-"} min`,
+      receta.porciones ?? "-",
+      `$${receta.costoEstimado ?? 0}`,
     ],
   },
   solicitudes: {
     obtener: obtenerSolicitudes,
-    id: "ID_Solicitud",
+    id: "idSolicitud",
     detalle: "solicitud-detalle-cli.html",
-    columnas: (solicitud) => [
-      solicitud.Fecha_Solicitud,
-      solicitud.Motivo,
-      solicitud.Integrantes,
-      solicitud.Prioridad,
-      solicitud.Estado,
+    columnas: (s) => [
+      s.fechaSolicitud,
+      s.motivo,
+      s.numeroIntegrantes ?? "-",
+      s.prioridad ?? "-",
+      ESTADOS_SOLICITUD[s.estado] ?? s.estado,
     ],
   },
   preferencias: {
     obtener: obtenerPreferencias,
-    id: "ID_Preferencia",
+    id: "idPreferencia",
     detalle: "preferencia-detalle-cli.html",
-    columnas: (preferencia) => [
-      preferencia.Tipo,
-      preferencia.Descripcion,
-      preferencia.Observaciones || "-",
-    ],
+    columnas: (p) => [p.tipoPreferencia, p.descripcion || "-", p.observaciones || "-"],
   },
   "solicitudes-org": {
     obtener: obtenerSolicitudesOrganizacion,
-    id: "ID_Solicitud",
+    id: "idSolicitud",
     detalle: "solicitud-detalle-org.html",
     columnas: (s) => [
-      s.Fecha_Solicitud,
-      s.Familia,
-      s.Integrantes,
-      s.Prioridad,
-      s.Estado,
+      s.fechaSolicitud,
+      s.nombreBeneficiario,
+      s.numeroIntegrantes ?? "-",
+      s.prioridad ?? "-",
+      ESTADOS_SOLICITUD[s.estado] ?? s.estado,
     ],
+    clase: (s) => (s.estado === "pendiente" ? "tabla__fila--preferente" : undefined),
   },
   entregas: {
     obtener: obtenerEntregas,
-    id: "ID_Entrega",
+    id: "idEntrega",
     detalle: "entrega-detalle-org.html",
-    columnas: (e) => [e.Fecha_Entrega, e.Responsable, e.Estado],
+    columnas: (e) => [
+      e.fechaEntrega ?? "Sin fecha",
+      e.nombreBeneficiario,
+      e.responsable || "Sin asignar",
+      ESTADOS_ENTREGA[e.estado] ?? e.estado,
+    ],
   },
-    inventarios: {
+  inventarios: {
     obtener: obtenerInventarios,
-    id: "ID_Inventario",
+    id: "idInventario",
     detalle: "inventario-detalle-com.html",
     columnas: (i) => [
-      i.Nombre_Alimento,
-      `${i.Cantidad} ${i.Unidad_Medida}`,
-      i.Estado,
-      i.Fecha_Actualizacion,
+      i.nombreAlimento,
+      `${i.cantidadDisponible} ${i.abreviatura}`,
+      i.totalLotes,
+      i.proximaCaducidad ?? "Sin lotes",
+      ESTADOS_INVENTARIO[i.estado],
     ],
   },
   donaciones: {
     obtener: obtenerDonaciones,
-    id: "ID_Donacion",
+    id: "idDonacion",
     detalle: "donacion-detalle-com.html",
-    columnas: (d) => [d.Fecha_Donacion, d.Nombre_Org, d.Cantidad, d.Estado],
-  }
+    columnas: (d) => [
+      d.fechaDonacion,
+      d.nombreOrganizacion ?? "Sin asignar",
+      d.cantidadTotal,
+      ESTADOS_DONACION[d.estado],
+    ],
+  },
+  beneficiarios: {
+    obtener: obtenerBeneficiarios,
+    id: "idBeneficiario",
+    detalle: "beneficiario-detalle-org.html",
+    columnas: (b) => [
+      [b.nombre, b.apellido, b.apellidoMaterno].filter(Boolean).join(" "),
+      b.numeroIntegrantes,
+      b.telefono || "-",
+      b.colonia || "-",
+    ],
+  },
+  lotes: {
+    obtener: obtenerLotes,
+    id: "idLote",
+    detalle: "lote-detalle-com.html",
+    columnas: (l) => [
+      l.nombreAlimento,
+      `${l.cantidadActual} ${l.abreviatura}`,
+      l.fechaCaducidad ?? "Sin fecha",
+      l.diasTexto,
+      l.aviso,
+    ],
+    clase: (l) => clasesAviso[l.aviso],
+  },
+  "donaciones-org": {
+    obtener: obtenerDonacionesRecibidas,
+    id: "idDonacion",
+    detalle: "donacion-detalle-org.html",
+    columnas: (d) => [
+      d.fechaDonacion,
+      d.nombreComercial,
+      d.cantidadTotal,
+      ESTADOS_DONACION[d.estado],
+    ],
+  },
+  "donaciones-disponibles": {
+    obtener: obtenerDonacionesDisponibles,
+    id: "idDonacion",
+    detalle: "donacion-detalle-org.html",
+    columnas: (d) => [
+      d.fechaDonacion,
+      d.nombreComercial,
+      d.cantidadTotal,
+      d.miReclamo ? ESTADOS_RECLAMO[d.miReclamo] : "Sin reclamar",
+    ],
+  },
+  "organizaciones-admin": {
+    obtener: obtenerTodasOrganizaciones,
+    id: "idOrganizacion",
+    detalle: "organizacion-detalle-admin.html",
+    columnas: (o) => [
+      o.nombreOrganizacion,
+      o.tipoOrganizacion || "Sin tipo",
+      o.responsable || "Sin responsable",
+      ESTADOS_ORGANIZACION[o.estado],
+    ],
+    clase: (o) =>
+      o.estado === "pendiente" ? "tabla__fila--preferente" : undefined,
+  },
+  "alimentos-admin": {
+    obtener: obtenerCatalogoAlimentos,
+    id: "idAlimento",
+    detalle: "alimento-detalle-admin.html",
+    columnas: (a) => [
+      a.nombreAlimento,
+      a.nombreCategoria,
+      a.nombreUnidad,
+      `${a.caloriasPorcion ?? 0} kcal`,
+      ESTADOS_CATALOGO[a.estado],
+    ],
+  },
+  "categorias-admin": {
+    obtener: obtenerCategorias,
+    id: "idCategoria",
+    detalle: "categoria-form-admin.html",
+    textoEnlace: "Editar",
+    columnas: (c) => [
+      c.nombreCategoria,
+      c.descripcion || "-",
+      c.totalAlimentos,
+      ESTADOS_CATALOGO[c.estado],
+    ],
+  },
+  "recetas-admin": {
+    obtener: obtenerRecetas,
+    id: "idReceta",
+    detalle: "receta-detalle-admin.html",
+    columnas: (r) => [
+      r.nombreReceta,
+      `${r.tiempoPreparacion ?? "-"} min`,
+      r.porciones ?? "-",
+      `$${r.costoEstimado ?? 0}`,
+    ],
+  },
+  alergias: {
+    obtener: obtenerMisAlergias,
+    id: "idAlergia",
+    detalle: "alergia-form-cli.html",
+    textoEnlace: "Editar",
+    columnas: (a) => [a.nombreAlergia],
+  },
 };
 
 async function mostrarLista() {
@@ -101,6 +233,11 @@ async function mostrarLista() {
   registros.forEach((registro) => {
     const fila = document.createElement("tr");
 
+    const clase = config.clase?.(registro);
+    if (clase) {
+      fila.classList.add(clase);
+    }
+
     config.columnas(registro).forEach((valor) => {
       const celda = document.createElement("td");
       celda.textContent = valor;
@@ -111,7 +248,7 @@ async function mostrarLista() {
     const enlace = document.createElement("a");
     enlace.className = "tabla__enlace";
     enlace.href = `${config.detalle}?id=${registro[config.id]}`;
-    enlace.textContent = "Ver";
+    enlace.textContent = config.textoEnlace ?? "Ver";
     celdaDetalle.appendChild(enlace);
     fila.appendChild(celdaDetalle);
 
@@ -119,4 +256,33 @@ async function mostrarLista() {
   });
 }
 
-await mostrarLista();
+// Organización: "Atender la siguiente" toma la solicitud pendiente más antigua (FIFO)
+function prepararAtenderSiguiente() {
+  const boton = document.querySelector("#boton-atender");
+  if (!boton) {
+    return;
+  }
+  const mensaje = document.querySelector("#mensaje-accion");
+  boton.addEventListener("click", async () => {
+    boton.disabled = true;
+    try {
+      const solicitud = await atenderSiguienteSolicitud();
+      window.location.href = `solicitud-detalle-org.html?id=${solicitud.idSolicitud}`;
+    } catch (error) {
+      mensaje.textContent = error.message;
+      mensaje.hidden = false;
+      boton.disabled = false;
+    }
+  });
+}
+
+prepararAtenderSiguiente();
+
+// Si la API falla, se muestra su mensaje en lugar de la tabla
+try {
+  await mostrarLista();
+} catch (error) {
+  tabla.hidden = true;
+  mensajeVacio.textContent = error.message;
+  mensajeVacio.hidden = false;
+}

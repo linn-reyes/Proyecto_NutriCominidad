@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NutriComunidad - Crear cuenta</title>
+    <link rel="stylesheet" href="./src/css/registro.css" />
+  </head>
+
+  <body>
+    <header class="header">
+      <img
+        class="header__imagen"
+        src="./public/NutriComunidad.jpeg"
+        width="150"
+        height="150"
+        alt="Logo de NutriComunidad"
+      />
+    </header>
+
+    <main class="main">
+      <section class="seccion">
+        <h2 class="seccion__titulo">Crea tu cuenta</h2>
+        <p class="seccion__texto">
+          Únete a NutriComunidad como familia, comercio u organización.
+        </p>
+
+        <form class="formulario" id="form-registro" novalidate>
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="rol"
+              >Tipo de cuenta:</label
+            >
+            <select class="formulario__select" id="rol" name="role" required>
+              <option value="">Selecciona una opción</option>
+              <option value="beneficiario">Beneficiario (familia)</option>
+              <option value="comercio">Comercio</option>
+              <option value="organizacion">Organización</option>
+            </select>
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="nombre"
+              >Nombre completo:</label
+            >
+            <input
+              class="formulario__input"
+              type="text"
+              id="nombre"
+              name="name"
+              maxlength="100"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="correo"
+              >Correo electrónico:</label
+            >
+            <input
+              class="formulario__input"
+              type="email"
+              id="correo"
+              name="email"
+              placeholder="ejemplo@correo.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="pass">Contraseña:</label>
+            <input
+              class="formulario__input"
+              type="password"
+              id="pass"
+              name="password"
+              minlength="6"
+              placeholder="Mínimo 6 caracteres"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <div class="formulario__campo">
+            <label class="formulario__etiqueta" for="confirmar"
+              >Confirma tu contraseña:</label
+            >
+            <input
+              class="formulario__input"
+              type="password"
+              id="confirmar"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <!-- Solo se muestra el perfil del tipo de cuenta elegido -->
+          <fieldset
+            class="formulario__perfil"
+            data-perfil="beneficiario"
+            hidden
+            disabled
+          >
+            <legend class="formulario__leyenda">Tu familia</legend>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="integrantes"
+                >Número de integrantes:</label
+              >
+              <input
+                class="formulario__input"
+                type="number"
+                id="integrantes"
+                name="numeroIntegrantes"
+                min="1"
+                max="30"
+                required
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="colonia-beneficiario"
+                >Colonia:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="colonia-beneficiario"
+                name="colonia"
+                maxlength="100"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="calle-beneficiario"
+                >Calle:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="calle-beneficiario"
+                name="calle"
+                maxlength="100"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="numero-beneficiario"
+                >Número:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="numero-beneficiario"
+                name="numero"
+                maxlength="15"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset
+            class="formulario__perfil"
+            data-perfil="comercio"
+            hidden
+            disabled
+          >
+            <legend class="formulario__leyenda">Tu comercio</legend>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombre-comercial"
+                >Nombre comercial:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="nombre-comercial"
+                name="nombreComercial"
+                maxlength="120"
+                required
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipo-comercio"
+                >Tipo de comercio:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="tipo-comercio"
+                name="tipoComercio"
+                maxlength="60"
+                placeholder="Ej. Mercado, panadería"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="razon-social"
+                >Razón social:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="razon-social"
+                name="razonSocial"
+                maxlength="150"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccion-comercio"
+                >Dirección:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="direccion-comercio"
+                name="direccion"
+                maxlength="200"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="colonia-comercio"
+                >Colonia:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="colonia-comercio"
+                name="colonia"
+                maxlength="100"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset
+            class="formulario__perfil"
+            data-perfil="organizacion"
+            hidden
+            disabled
+          >
+            <legend class="formulario__leyenda">Tu organización</legend>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombre-organizacion"
+                >Nombre de la organización:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="nombre-organizacion"
+                name="nombreOrganizacion"
+                maxlength="120"
+                required
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipo-organizacion"
+                >Tipo de organización:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="tipo-organizacion"
+                name="tipoOrganizacion"
+                maxlength="60"
+                placeholder="Ej. Banco de alimentos"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="responsable"
+                >Responsable:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="responsable"
+                name="responsable"
+                maxlength="100"
+              />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccion-organizacion"
+                >Dirección:</label
+              >
+              <input
+                class="formulario__input"
+                type="text"
+                id="direccion-organizacion"
+                name="direccion"
+                maxlength="200"
+              />
+            </div>
+          </fieldset>
+
+          <p class="error" id="error-registro" role="alert" hidden></p>
+          <p class="aviso" id="aviso-registro" role="status" hidden>
+            Tu organización quedó pendiente de validación. Cuando el
+            administrador la apruebe podrás reclamar donaciones.
+          </p>
+
+          <div class="formulario__campo">
+            <button class="formulario__boton" type="submit">
+              Crear cuenta
+            </button>
+          </div>
+        </form>
+
+        <p class="seccion__pie">
+          ¿Ya tienes cuenta?
+          <a class="seccion__enlace" href="login.html">Inicia sesión</a>
+        </p>
+      </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="./src/js/registro.js"></script>
+  </body>
+</html>

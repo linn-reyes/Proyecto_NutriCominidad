@@ -29,6 +29,14 @@
   color: var(--color-blanco);
 }
 
+/* El de "Atender la siguiente solicitud" es un botón, no un enlace */
+button.encabezado__boton {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .encabezado__boton:hover {
   background-color: var(--color-naranja-oscuro);
   color: var(--color-blanco);
@@ -63,4 +71,17 @@
   display: inline-block;
   margin-top: var(--espacio-xs);
   font-weight: 700;
+}
+
+/* Avisos de caducidad en las filas de la tabla */
+.tabla__fila--caducado td {
+  background-color: var(--color-alerta);
+}
+
+.tabla__fila--urgente td {
+  background-color: var(--color-aviso);
+}
+
+.tabla__fila--preferente td {
+  background-color: var(--color-advertencia);
 }

@@ -128,3 +128,25 @@ body {
     padding: var(--espacio-l);
   }
 }
+
+/* Laptop y escritorio: logo y tarjeta más grandes */
+@media (min-width: 1024px) {
+  .header__imagen {
+    width: 240px;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .seccion {
+    max-width: 560px;
+    padding: var(--espacio-l) 64px;
+  }
+
+  .seccion__titulo {
+    font-size: 2rem;
+  }
+
+  .seccion__texto {
+    font-size: 1.05rem;
+  }
+}

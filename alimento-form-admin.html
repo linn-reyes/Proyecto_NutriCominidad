@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriComunidad - Alimento</title>
+    <link rel="stylesheet" href="./src/css/formulario.css">
+</head>
+
+<body data-modulo="alimentos-admin">
+
+    <div id="header-container"></div>
+
+    <main class="main">
+        <a class="main__volver" href="alimentos-admin.html">&larr; Volver a alimentos</a>
+
+        <section class="seccion">
+            <h2 class="seccion__titulo" id="titulo">Agregar alimento</h2>
+            <p class="seccion__texto">Registra un alimento del catálogo con su información nutricional por porción.</p>
+
+            <form class="formulario" id="formulario" action="#" method="post">
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="nombreAlimento">Nombre:</label>
+                    <input class="formulario__input" type="text" id="nombreAlimento" name="nombreAlimento" maxlength="100" required>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="idCategoria">Categoría:</label>
+                    <select class="formulario__select" id="idCategoria" name="idCategoria" required>
+                        <option value="">Selecciona una categoría</option>
+                    </select>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="idUnidad">Unidad de medida:</label>
+                    <select class="formulario__select" id="idUnidad" name="idUnidad" required>
+                        <option value="">Selecciona una unidad</option>
+                    </select>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="estado">Estado:</label>
+                    <select class="formulario__select" id="estado" name="estado" required>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="descripcion">Descripción (opcional):</label>
+                    <textarea class="formulario__input" id="descripcion" name="descripcion" rows="2" maxlength="200"></textarea>
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="caloriasPorcion">Calorías por porción (kcal):</label>
+                    <input class="formulario__input" type="number" id="caloriasPorcion" name="caloriasPorcion" min="0" step="0.01">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="proteinas">Proteínas (g):</label>
+                    <input class="formulario__input" type="number" id="proteinas" name="proteinas" min="0" step="0.01">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="carbohidratos">Carbohidratos (g):</label>
+                    <input class="formulario__input" type="number" id="carbohidratos" name="carbohidratos" min="0" step="0.01">
+                </div>
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="grasas">Grasas (g):</label>
+                    <input class="formulario__input" type="number" id="grasas" name="grasas" min="0" step="0.01">
+                </div>
+
+                <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
+
+                <div class="formulario__acciones">
+                    <button class="formulario__boton" type="submit">Guardar</button>
+                    <button class="formulario__secundario" id="boton-eliminar" type="button" hidden>Eliminar</button>
+                    <a class="formulario__cancelar" href="alimentos-admin.html">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module" src="./src/js/formulario.js"></script>
+</body>
+
+</html>

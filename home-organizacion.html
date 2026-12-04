@@ -7,14 +7,18 @@
     <link rel="stylesheet" href="./src/css/home.css" />
   </head>
 
-  <body>
+  <body data-modulo="inicio">
     <div id="header-container"></div>
 
     <main class="main">
       <section class="bienvenida">
+        <p class="bienvenida__saludo">Hola, <span id="saludo-nombre"></span></p>
+        <p class="error" id="mensaje-home" hidden></p>
+        
         <h2 class="bienvenida__titulo">Panel de la organización</h2>
         <p class="bienvenida__texto">
-          Consulta las solicitudes de apoyo alimentario recibidas y gestiona las entregas realizadas a las familias.
+          Consulta las solicitudes de apoyo alimentario recibidas y gestiona las
+          entregas realizadas a las familias.
         </p>
       </section>
 
@@ -29,6 +33,19 @@
           <h3 class="modulo__titulo">Entregas</h3>
           <p class="modulo__texto">
             Registra y controla los apoyos entregados.
+          </p>
+        </a>
+        <a class="modulo" href="donaciones-org.html">
+          <h3 class="modulo__titulo">Donaciones recibidas</h3>
+          <p class="modulo__texto">
+            Consulta los alimentos que te donan los comercios y confirma su
+            recepción.
+          </p>
+        </a>
+        <a class="modulo" href="beneficiarios-org.html">
+          <h3 class="modulo__titulo">Beneficiarios</h3>
+          <p class="modulo__texto">
+            Registra y consulta a las familias que reciben apoyo.
           </p>
         </a>
       </section>
