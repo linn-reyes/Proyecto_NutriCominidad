@@ -19,6 +19,7 @@ import {
   obtenerOrganizacionAdmin,
   cambiarEstatusOrganizacion,
   obtenerAlimento,
+  ESTADOS_CATALOGO,
   obtenerPerfil, 
   ESTADOS_ORGANIZACION,
   ROLES_TEXTO
@@ -182,20 +183,21 @@ const modulos = {
       ["Cuenta que la registró", `Usuario #${o.idUsuario}`],
     ],
   },
-    "alimentos-admin": {
+        "alimentos-admin": {
     obtener: obtenerAlimento,
-    titulo: (a) => a.Nombre_Alimento,
+    titulo: (a) => a.nombreAlimento,
     campos: (a) => [
-      ["Categoría", a.Nombre_Categoria],
-      ["Descripción", a.Descripcion],
-      ["Unidad de medida", a.Unidad_Medida],
-      ["Calorías", `${a.Calorias} kcal`],
-      ["Proteínas", `${a.Proteinas} g`],
-      ["Carbohidratos", `${a.Carbohidratos} g`],
-      ["Grasas", `${a.Grasas} g`],
-      ["Estado", a.Estado],
+      ["Categoría", a.nombreCategoria],
+      ["Descripción", a.descripcion || "Sin descripción"],
+      ["Unidad de medida", `${a.nombreUnidad} (${a.abreviatura})`],
+      ["Calorías", `${a.caloriasPorcion ?? 0} kcal`],
+      ["Proteínas", `${a.proteinas ?? 0} g`],
+      ["Carbohidratos", `${a.carbohidratos ?? 0} g`],
+      ["Grasas", `${a.grasas ?? 0} g`],
+      ["Estado", ESTADOS_CATALOGO[a.estado] ?? a.estado],
     ],
   },
+
     perfil: {
     obtener: obtenerPerfil,
     titulo: (p) => p.cuenta.name,

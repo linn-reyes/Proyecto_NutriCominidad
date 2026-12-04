@@ -17,6 +17,7 @@ import {
   obtenerCategoriasConConteo,
   obtenerMisAlergias,
   ESTADOS_ORGANIZACION,
+  ESTADOS_CATALOGO
 } from "./datos.js";
 
 const modulo = document.body.dataset.modulo;
@@ -149,30 +150,32 @@ const modulos = {
     clase: (o) =>
       o.estado === "pendiente" ? "tabla__fila--preferente" : undefined,
   },
-  "alimentos-admin": {
+  
+    "alimentos-admin": {
     obtener: obtenerCatalogoAlimentos,
-    id: "ID_Alimento",
+    id: "idAlimento",
     detalle: "alimento-detalle-admin.html",
     columnas: (a) => [
-      a.Nombre_Alimento,
-      a.Nombre_Categoria,
-      a.Unidad_Medida,
-      `${a.Calorias} kcal`,
-      a.Estado,
+      a.nombreAlimento,
+      a.nombreCategoria,
+      a.nombreUnidad,
+      `${a.caloriasPorcion ?? 0} kcal`,
+      ESTADOS_CATALOGO[a.estado] ?? a.estado,
     ],
   },
   "categorias-admin": {
     obtener: obtenerCategoriasConConteo,
-    id: "ID_Categoria",
+    id: "idCategoria",
     detalle: "categoria-form-admin.html",
     textoEnlace: "Editar",
     columnas: (c) => [
-      c.Nombre_Categoria,
-      c.Descripcion,
-      c.Total_Alimentos,
-      c.Estado,
+      c.nombreCategoria,
+      c.descripcion || "-",
+      c.totalAlimentos,
+      ESTADOS_CATALOGO[c.estado] ?? c.estado,
     ],
   },
+  
   "recetas-admin": {
     obtener: obtenerRecetas,
     id: "ID_Receta",

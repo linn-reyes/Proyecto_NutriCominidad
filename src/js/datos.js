@@ -89,14 +89,7 @@ const comercios = [
     Calle_C: 'Atlixcáyotl', Numero_C: 5320, ID_Colonia: 4, ID_Usuario: 3 }
 ];
 
-// ---- Alimentos ----
-const categorias = [
-  { ID_Categoria: 1, Nombre_Categoria: 'Cereales y granos', Descripcion: 'Arroz, maíz, avena y sus derivados.', Estado: 'Activa' },
-  { ID_Categoria: 2, Nombre_Categoria: 'Leguminosas', Descripcion: 'Frijol, lenteja, garbanzo y haba.', Estado: 'Activa' },
-  { ID_Categoria: 3, Nombre_Categoria: 'Origen animal', Descripcion: 'Huevo, leche, carne y sus derivados.', Estado: 'Activa' },
-  { ID_Categoria: 4, Nombre_Categoria: 'Verduras', Descripcion: 'Hortalizas frescas.', Estado: 'Activa' },
-  { ID_Categoria: 5, Nombre_Categoria: 'Frutas', Descripcion: 'Frutas frescas de temporada.', Estado: 'Activa' }
-];
+
 
 const alimentos = [
   { ID_Alimento: 1, Nombre_Alimento: 'Arroz', ID_Categoria: 1, Descripcion: 'Arroz blanco de grano largo.',
@@ -421,10 +414,7 @@ export async function obtenerColonias() {
   });
 }
 
-// ---- Catálogos ----
-export async function obtenerCategorias() {
-  return categorias;
-}
+
 
 export async function obtenerComercios() {
   return comercios;
@@ -576,32 +566,71 @@ export async function obtenerOrganizacionAdmin(id) {
 export async function cambiarEstatusOrganizacion(id, estado) {
   return api.put(`/api/organizaciones/${id}/estado`, { estado });
 }
-// ---- Administrador: catálogo de alimentos y categorías ----
-function agregarCategoria(alimento) {
-  const categoria = categorias.find((c) => c.ID_Categoria === alimento.ID_Categoria);
-  return { ...alimento, Nombre_Categoria: categoria ? categoria.Nombre_Categoria : 'Sin categoría' };
+
+//API ADMIN
+// ---- Administrador: catálogo de alimentos, unidades y categorías (API) ----
+export const ESTADOS_CATALOGO = {
+  activo: 'Activo',
+  inactivo: 'Inactivo',
+};
+
+// Los campos numéricos del formulario llegan como texto: se convierten antes de enviarlos
+function aNumero(valor) {
+  return valor === '' || valor === undefined ? null : Number(valor);
 }
 
 export async function obtenerCatalogoAlimentos() {
-  return alimentos
-    .map(agregarCategoria)
-    .sort((a, b) => a.Nombre_Alimento.localeCompare(b.Nombre_Alimento));
+  const alimentos = await api.get('/api/foods');
+  return alimentos.sort((a, b) => a.nombreAlimento.localeCompare(b.nombreAlimento));
 }
 
 export async function obtenerAlimento(id) {
-  const alimento = alimentos.find((a) => a.ID_Alimento === Number(id));
-  return alimento ? agregarCategoria(alimento) : undefined;
+  return api.get(`/api/foods/${id}`);
+}
+
+export async function guardarAlimento(datos, id) {
+  const alimento = {
+    nombreAlimento: datos.nombreAlimento,
+    descripcion: datos.descripcion,
+    idCategoria: aNumero(datos.idCategoria),
+    idUnidad: aNumero(datos.idUnidad),
+    caloriasPorcion: aNumero(datos.caloriasPorcion),
+    proteinas: aNumero(datos.proteinas),
+    carbohidratos: aNumero(datos.carbohidratos),
+    grasas: aNumero(datos.grasas),
+    estado: datos.estado,
+  };
+  return id ? api.put(`/api/foods/${id}`, alimento) : api.post('/api/foods', alimento);
+}
+
+export async function eliminarAlimento(id) {
+  return api.delete(`/api/foods/${id}`);
+}
+
+export async function obtenerUnidades() {
+  return api.get('/api/units');
 }
 
 export async function obtenerCategoriasConConteo() {
-  return categorias.map((categoria) => ({
-    ...categoria,
-    Total_Alimentos: alimentos.filter((a) => a.ID_Categoria === categoria.ID_Categoria).length,
-  }));
+  const categorias = await api.get('/api/categories');
+  return categorias.sort((a, b) => a.nombreCategoria.localeCompare(b.nombreCategoria));
 }
 
 export async function obtenerCategoria(id) {
-  return categorias.find((c) => c.ID_Categoria === Number(id));
+  return api.get(`/api/categories/${id}`);
+}
+
+export async function guardarCategoria(datos, id) {
+  const categoria = {
+    nombreCategoria: datos.nombreCategoria,
+    descripcion: datos.descripcion,
+    estado: datos.estado,
+  };
+  return id ? api.put(`/api/categories/${id}`, categoria) : api.post('/api/categories', categoria);
+}
+
+export async function eliminarCategoria(id) {
+  return api.delete(`/api/categories/${id}`);
 }
 
 // ---- Usuario: alergias (tabla propia por la 4FN) ----

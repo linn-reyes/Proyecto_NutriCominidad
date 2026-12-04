@@ -18,7 +18,12 @@ import {
   obtenerLotes,
   obtenerAlimento,
   obtenerCategoria,
-  obtenerCategorias,
+  obtenerCategoriasConConteo,
+  obtenerUnidades,
+  guardarAlimento,
+  eliminarAlimento,
+  guardarCategoria,
+  eliminarCategoria,
   obtenerReceta,
   obtenerIngredientes,
   obtenerAlergia,
@@ -77,13 +82,17 @@ const modulos = {
     lista: "lotes-com.html",
     validar: validarLote,
   },
-  "alimentos-admin": {
+    "alimentos-admin": {
     obtener: obtenerAlimento,
+    guardar: guardarAlimento,
+    eliminar: eliminarAlimento,
     tituloEditar: "Editar alimento",
     lista: "alimentos-admin.html",
   },
   "categorias-admin": {
     obtener: obtenerCategoria,
+    guardar: guardarCategoria,
+    eliminar: eliminarCategoria,
     tituloEditar: "Editar categoría",
     lista: "categorias-admin.html",
   },
@@ -265,19 +274,35 @@ async function cargarLotesDonacion() {
 }
 
 async function cargarCategorias() {
-  const select = document.querySelector("#ID_Categoria");
+  const select = document.querySelector("#idCategoria");
   if (!select) {
     return;
   }
 
-  const categorias = await obtenerCategorias();
+  const categorias = await obtenerCategoriasConConteo();
   categorias.forEach((categoria) => {
     const opcion = document.createElement("option");
-    opcion.value = categoria.ID_Categoria;
-    opcion.textContent = categoria.Nombre_Categoria;
+    opcion.value = categoria.idCategoria;
+    opcion.textContent = categoria.nombreCategoria;
     select.appendChild(opcion);
   });
 }
+
+async function cargarUnidades() {
+  const select = document.querySelector("#idUnidad");
+  if (!select) {
+    return;
+  }
+
+  const unidades = await obtenerUnidades();
+  unidades.forEach((unidad) => {
+    const opcion = document.createElement("option");
+    opcion.value = unidad.idUnidad;
+    opcion.textContent = `${unidad.nombreUnidad} (${unidad.abreviatura})`;
+    select.appendChild(opcion);
+  });
+}
+
 
 // Si se viene desde "Donar este lote", ese lote ya aparece lleno
 function preseleccionarLote() {
@@ -546,6 +571,7 @@ async function iniciar() {
   await cargarInventarios();
   await cargarLotesDonacion();
   await cargarCategorias();
+  await cargarUnidades();
   await prepararIngredientes();
   await prepararEdicion();
   await prepararEliminar();
