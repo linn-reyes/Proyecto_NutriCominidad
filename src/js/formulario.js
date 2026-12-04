@@ -452,9 +452,16 @@ async function prepararEliminar() {
   }
 
   boton.hidden = false;
+    boton.hidden = false;
   boton.addEventListener("click", async () => {
-    await config.eliminar(id);
     boton.disabled = true;
+    try {
+      await config.eliminar(id);
+    } catch (error) {
+      mostrarMensaje(error.message, true);
+      boton.disabled = false;
+      return;
+    }
     mostrarMensaje("Eliminado correctamente. Regresando a la lista...", false);
     setTimeout(() => {
       window.location.href = config.lista;
@@ -462,7 +469,7 @@ async function prepararEliminar() {
   });
 }
 
-formulario.addEventListener("submit", (evento) => {
+formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
 
   // El navegador ya revisa required, min y minlength; aquí se revisan los espacios en blanco
@@ -476,16 +483,36 @@ formulario.addEventListener("submit", (evento) => {
     return;
   }
 
-  const errorRegla = modulos[modulo].validar?.();
+  const config = modulos[modulo];
+
+  const errorRegla = config.validar?.();
   if (errorRegla) {
     mostrarMensaje(errorRegla, true);
     return;
   }
 
-  // Aquí después irá la llamada a la API
+  // Cada módulo dice cómo se guarda: guardar(datos, id) con api.post o api.put
+  if (!config.guardar) {
+    mostrarMensaje("Este formulario todavía no está conectado a la API.", true);
+    return;
+  }
+
+  // Los valores del formulario, con el name de cada campo como llave
+  const datos = Object.fromEntries(new FormData(formulario));
+  const botonGuardar = formulario.querySelector('[type="submit"]');
+  botonGuardar.disabled = true;
+
+  try {
+    await config.guardar(datos, id);
+  } catch (error) {
+    mostrarMensaje(error.message, true); // el mensaje que regresa la API
+    botonGuardar.disabled = false;
+    return;
+  }
+
   mostrarMensaje("Guardado correctamente. Regresando a la lista...", false);
   setTimeout(() => {
-    window.location.href = modulos[modulo].lista;
+    window.location.href = config.lista;
   }, 1200);
 });
 
@@ -503,4 +530,10 @@ async function iniciar() {
   preseleccionarLote();
 }
 
-await iniciar();
+// Si la API falla al cargar (por ejemplo, editar algo que no existe)
+try {
+  await iniciar();
+} catch (error) {
+  mostrarMensaje(error.message, true);
+  formulario.querySelector('[type="submit"]').disabled = true;
+}

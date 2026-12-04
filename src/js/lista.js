@@ -207,4 +207,11 @@ async function mostrarLista() {
   });
 }
 
-await mostrarLista();
+// Si la API falla, se muestra su mensaje en lugar de la tabla
+try {
+  await mostrarLista();
+} catch (error) {
+  tabla.hidden = true;
+  mensajeVacio.textContent = error.message;
+  mensajeVacio.hidden = false;
+}
