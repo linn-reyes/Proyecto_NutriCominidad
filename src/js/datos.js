@@ -621,20 +621,53 @@ export async function eliminarAlergia(id) {
   return indice !== -1;
 }
 
-// ---- Perfil: datos de la cuenta y lo que administra (relación 1 : N) ----
-export async function obtenerPerfil() {
-  const usuario = await obtenerUsuarioActual();
-  if (!usuario) {
-    return undefined;
+// ---- Mi perfil: la cuenta y el perfil de su rol (API) ----
+export const ROLES_TEXTO = {
+  admin: 'Administrador',
+  beneficiario: 'Beneficiario',
+  comercio: 'Comercio',
+  organizacion: 'Organización',
+};
+
+// Dónde vive el perfil de cada rol: "mio" para verlo y editarlo, "crear" si todavía no existe
+const RUTAS_PERFIL = {
+  comercio: { mio: '/api/commerces/mine', crear: '/api/commerces' },
+  organizacion: { mio: '/api/organizaciones/mia', crear: '/api/organizaciones' },
+  beneficiario: { mio: '/api/beneficiarios/mia', crear: '/api/beneficiarios' },
+};
+
+// Si la cuenta todavía no registra su perfil, la API responde 404: se toma como "no tiene"
+async function obtenerSiExiste(ruta) {
+  try {
+    return await api.get(ruta);
+  } catch {
+    return null;
   }
+}
 
-  const misComercios = comercios
-    .filter((c) => c.ID_Usuario === ID_USUARIO_ACTUAL)
-    .map((c) => c.Nombre_Comercio);
+// Para perfil.html: los datos de la cuenta (/api/auth/yo) y el perfil de su rol
+export async function obtenerPerfil() {
+  const cuenta = await api.get('/api/auth/yo');
+  const rutas = RUTAS_PERFIL[cuenta.role];
+  const perfil = rutas ? await obtenerSiExiste(rutas.mio) : null;
+  return { cuenta, perfil };
+}
 
-  const misOrganizaciones = organizaciones
-    .filter((o) => o.ID_Usuario === ID_USUARIO_ACTUAL)
-    .map((o) => `${o.Nombre_Org} (${o.Estatus_Org})`);
+// Para perfil-form.html: el perfil del rol con los nombres de la API ({} si todavía no existe)
+export async function obtenerMiPerfilDeRol() {
+  const rutas = RUTAS_PERFIL[obtenerUsuario()?.role];
+  if (!rutas) {
+    return {};
+  }
+  return (await obtenerSiExiste(rutas.mio)) ?? {};
+}
 
-  return { ...usuario, Administra: [...misComercios, ...misOrganizaciones] };
+// Si ya tiene perfil se edita (PUT); si no, se crea (POST). Los campos vacíos van como null
+export async function guardarMiPerfil(datos) {
+  const rutas = RUTAS_PERFIL[obtenerUsuario()?.role];
+  const limpios = Object.fromEntries(
+    Object.entries(datos).map(([campo, valor]) => [campo, valor === '' ? null : valor])
+  );
+  const actual = await obtenerSiExiste(rutas.mio);
+  return actual ? api.put(rutas.mio, limpios) : api.post(rutas.crear, limpios);
 }
