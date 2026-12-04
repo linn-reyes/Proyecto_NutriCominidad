@@ -17,33 +17,22 @@
 
         <section class="seccion">
             <h2 class="seccion__titulo" id="titulo">Nuevo producto</h2>
-            <p class="seccion__texto">Registra o actualiza un alimento de tu inventario.</p>
+            <p class="seccion__texto">Registra un alimento en tu inventario. La cantidad se va sumando sola con los lotes que registres.</p>
 
             <form class="formulario" id="formulario" action="#" method="post">
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="ID_Alimento">Alimento:</label>
-                    <select class="formulario__select" id="ID_Alimento" name="ID_Alimento" required>
+                    <label class="formulario__etiqueta" for="idAlimento">Alimento:</label>
+                    <select class="formulario__select" id="idAlimento" name="idAlimento" required>
                         <option value="">Selecciona un alimento</option>
                     </select>
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Cantidad">Cantidad disponible:</label>
-                    <input class="formulario__input" type="number" id="Cantidad" name="Cantidad" min="0" required>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Actualizacion">Fecha de actualización:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Actualizacion" name="Fecha_Actualizacion" required>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Estado">Estado:</label>
-                    <select class="formulario__select" id="Estado" name="Estado" required>
-                        <option value="">Selecciona una opción</option>
-                        <option value="Disponible">Disponible</option>
-                        <option value="Por agotarse">Por agotarse</option>
-                        <option value="Agotado">Agotado</option>
+                    <label class="formulario__etiqueta" for="estado">Estado:</label>
+                    <select class="formulario__select" id="estado" name="estado" required>
+                        <option value="disponible">Disponible</option>
+                        <option value="por agotarse">Por agotarse</option>
+                        <option value="agotado">Agotado</option>
                     </select>
                 </div>
 
@@ -51,6 +40,7 @@
 
                 <div class="formulario__acciones">
                     <button class="formulario__boton" type="submit">Guardar</button>
+                    <button class="formulario__secundario" id="boton-eliminar" type="button" hidden>Eliminar</button>
                     <a class="formulario__cancelar" href="inventarios-com.html">Cancelar</a>
                 </div>
             </form>

@@ -21,41 +21,47 @@
 
             <form class="formulario" id="formulario" action="#" method="post">
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="ID_Inventario">Producto:</label>
-                    <select class="formulario__select" id="ID_Inventario" name="ID_Inventario" required>
+                    <label class="formulario__etiqueta" for="idInventario">Producto:</label>
+                    <select class="formulario__select" id="idInventario" name="idInventario" required>
                         <option value="">Selecciona un producto de tu inventario</option>
                     </select>
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Recepcion">Fecha de recepción:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Recepcion" name="Fecha_Recepcion" required>
+                    <label class="formulario__etiqueta" for="numeroLote">Número de lote (opcional):</label>
+                    <input class="formulario__input" type="text" id="numeroLote" name="numeroLote" maxlength="50" placeholder="Si lo dejas vacío se genera solo">
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Preferente">Fecha de consumo preferente:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Preferente" name="Fecha_Preferente" required>
+                    <label class="formulario__etiqueta" for="cantidadInicial">Cantidad recibida:</label>
+                    <input class="formulario__input" type="number" id="cantidadInicial" name="cantidadInicial" min="0.01" step="0.01" required>
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Caducidad">Fecha de caducidad:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Caducidad" name="Fecha_Caducidad" required>
+                    <label class="formulario__etiqueta" for="cantidadActual">Cantidad que queda (opcional):</label>
+                    <input class="formulario__input" type="number" id="cantidadActual" name="cantidadActual" min="0" step="0.01" placeholder="Igual a la recibida">
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Cantidad_Inicial">Cantidad recibida:</label>
-                    <input class="formulario__input" type="number" id="Cantidad_Inicial" name="Cantidad_Inicial" min="1" required>
+                    <label class="formulario__etiqueta" for="fechaRecepcion">Fecha de recepción:</label>
+                    <input class="formulario__input" type="date" id="fechaRecepcion" name="fechaRecepcion" required>
                 </div>
 
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Stock">Cantidad que queda (stock):</label>
-                    <input class="formulario__input" type="number" id="Stock" name="Stock" min="0" required>
+                    <label class="formulario__etiqueta" for="fechaCaducidad">Fecha de caducidad:</label>
+                    <input class="formulario__input" type="date" id="fechaCaducidad" name="fechaCaducidad" required>
+                </div>
+
+                <div class="formulario__campo">
+                    <label class="formulario__etiqueta" for="fechaConsumoPref">Fecha de consumo preferente (opcional):</label>
+                    <input class="formulario__input" type="date" id="fechaConsumoPref" name="fechaConsumoPref">
                 </div>
 
                 <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
 
                 <div class="formulario__acciones">
                     <button class="formulario__boton" type="submit">Guardar</button>
+                    <button class="formulario__secundario" id="boton-eliminar" type="button" hidden>Eliminar</button>
                     <a class="formulario__cancelar" href="lotes-com.html">Cancelar</a>
                 </div>
             </form>
