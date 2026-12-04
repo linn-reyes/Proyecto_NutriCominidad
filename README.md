@@ -11,11 +11,13 @@ NutriComunidad busca:
 - Facilitar que los alimentos lleguen a las familias que los necesitan, a través de organizaciones sociales.
 - Sugerir recetas y menús económicos con los alimentos disponibles.
 
-Esta versión se conecta a una API: el inicio de sesión es real, cada página obtiene sus datos con peticiones a la API y el sistema muestra u oculta opciones según el rol del usuario.
+Esta versión está conectada por completo a la API del proyecto: el registro y el inicio de sesión son reales, todas las pantallas obtienen y guardan sus datos con peticiones a la API (ya no hay datos falsos en el frontend) y el sistema muestra u oculta opciones según el rol del usuario.
 
 **Sitio publicado:** https://proyecto-nutri-cominidad.vercel.app
 
 **API:** https://nutricom-backend.onrender.com/
+
+**Repositorio del backend:** https://github.com/JSMki/nutricom-backend
 
 ## Integrantes
 
@@ -60,13 +62,15 @@ Esta versión se conecta a una API: el inicio de sesión es real, cada página o
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| `VITE_API_URL` | Dirección base de la API a la que se conecta el sistema | `https://fakeapi-l9ei.onrender.com` |
+| `VITE_API_URL` | Dirección base de la API a la que se conecta el sistema | `https://nutricom-backend.onrender.com` |
 
 - **En local:** se define en `.env.local`. Este archivo no se sube al repositorio, porque el `.gitignore` ignora `*.local`. Como guía se incluye `.env.example`:
 
   ```
   VITE_API_URL=http://localhost:8080
   ```
+
+  Usa `http://localhost:8080` si corres el backend en tu computadora, o `https://nutricom-backend.onrender.com` para usar la API publicada.
 
 - **En Vercel:** se define en *Settings → Environment Variables*. Después de cambiarla, hay que hacer *Redeploy* para que tome el nuevo valor.
 
@@ -85,12 +89,21 @@ Cada usuario tiene un rol que se obtiene de la API al iniciar sesión. El rol de
 
 | Rol | Inicio | Qué puede hacer |
 |---|---|---|
-| **Beneficiario** | `home.html` | Consultar recetas económicas y su detalle; ver recomendaciones de menús ordenadas por costo; registrar y editar sus preferencias alimentarias; registrar, editar y eliminar sus alergias; crear solicitudes de apoyo alimentario y consultar su estado |
-| **Comercio** | `home-comercio.html` | Registrar y editar los productos de su inventario; registrar lotes de alimentos por caducar; crear donaciones a partir de sus lotes y consultarlas |
-| **Organización** | `home-organizacion.html` | Consultar las donaciones recibidas y confirmar su recepción; registrar y consultar entregas; registrar y editar a las familias beneficiarias; crear y consultar sus solicitudes |
-| **Administrador** | `home-admin.html` | Consultar y validar (aprobar o rechazar) organizaciones; administrar el catálogo de alimentos y sus categorías; crear y editar recetas con sus ingredientes |
+| **Beneficiario** | `home.html` | Consultar recetas y su detalle; ver recomendaciones calculadas para el número de integrantes de su familia, de la más económica a la más cara; registrar, editar y quitar sus preferencias alimentarias y sus alergias; crear solicitudes de apoyo con varios alimentos, y editarlas o eliminarlas mientras siguen pendientes |
+| **Comercio** | `home-comercio.html` | Registrar productos en su inventario (la cantidad es la suma de sus lotes); registrar lotes con fechas y ver avisos de caducidad; crear donaciones con varios alimentos (o directo desde un lote), ver qué organizaciones la reclamaron y asignarla a la primera que llegó |
+| **Organización** | `home-organizacion.html` | Ver las donaciones disponibles y reclamarlas; confirmar la recepción de las donaciones que le asignan; atender las solicitudes de las familias en orden de llegada; programar entregas y marcarlas como entregadas; registrar y editar familias sin cuenta |
+| **Administrador** | `home-admin.html` | Aprobar o rechazar organizaciones; administrar el catálogo de alimentos y sus categorías; crear, editar y eliminar recetas con sus ingredientes |
 
-Todos los roles pueden consultar y editar su perfil (`perfil.html`, `perfil-form.html`) y cerrar sesión desde el header.
+Todos los roles pueden consultar y editar el perfil de su rol (comercio, organización o familia) en `perfil.html` y `perfil-form.html`, y cerrar sesión desde el header. Cualquier persona puede crear una cuenta en `registro.html`; las organizaciones nuevas quedan pendientes hasta que el administrador las aprueba.
+
+### Usuarios de prueba
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@a` | `123456` |
+| Beneficiario | `beneficiario@a` | `123456` |
+| Comercio | `comercio@a` | `123456` |
+| Organización | `organizacion@a` | `123456` |
 
 ### Archivos de autenticación
 
@@ -110,13 +123,14 @@ Todos los roles pueden consultar y editar su perfil (`perfil.html`, `perfil-form
 |---|---|
 | Página de inicio | `index.html` |
 | Inicio de sesión | `login.html` |
+| Crear cuenta | `registro.html` |
 
 ### Todos los roles
 
 | Pantalla | Archivo |
 |---|---|
 | Mi perfil | `perfil.html` |
-| Editar mis datos | `perfil-form.html` |
+| Editar mi perfil | `perfil-form.html` |
 
 ### Beneficiario
 
@@ -155,17 +169,17 @@ Todos los roles pueden consultar y editar su perfil (`perfil.html`, `perfil-form
 | Pantalla | Archivo |
 |---|---|
 | Inicio | `home-organizacion.html` |
-| Donaciones recibidas | `donaciones-org.html` |
-| Detalle de donación recibida | `donacion-detalle-org.html` |
+| Donaciones asignadas | `donaciones-org.html` |
+| Donaciones disponibles para reclamar | `donaciones-disponibles-org.html` |
+| Detalle de donación (reclamar o confirmar recepción) | `donacion-detalle-org.html` |
 | Entregas | `entregas-org.html` |
-| Detalle de entrega | `entrega-detalle-org.html` |
+| Detalle de entrega (marcar como entregada) | `entrega-detalle-org.html` |
 | Formulario de entrega | `entrega-form-org.html` |
-| Beneficiarios | `beneficiarios-org.html` |
-| Detalle de beneficiario | `beneficiario-detalle-org.html` |
+| Familias | `beneficiarios-org.html` |
+| Detalle de familia | `beneficiario-detalle-org.html` |
 | Formulario de familia | `beneficiario-form-org.html` |
-| Mis solicitudes | `solicitudes-org.html` |
+| Solicitudes (cola en orden de llegada) | `solicitudes-org.html` |
 | Detalle de solicitud | `solicitud-detalle-org.html` |
-| Formulario de solicitud | `solicitud-form-org.html` |
 
 ### Administrador
 
@@ -206,17 +220,16 @@ Todos los roles pueden consultar y editar su perfil (`perfil.html`, `perfil-form
 
 ## Características
 
-- Inicio de sesión real con la API y cuatro tipos de acceso: beneficiario, comercio, organización y administrador.
-- Módulos del usuario: recetas, recomendaciones, solicitudes de apoyo y preferencias alimentarias.
-- Recetas económicas con sus ingredientes.
-- Recomendaciones de menús ordenadas de la más económica a la más cara.
-- Solicitudes de apoyo alimentario con su estado y prioridad.
-- Preferencias y alergias declaradas de forma voluntaria.
-- Mensajes cuando una lista no tiene registros o cuando un detalle no existe.
-- Formularios con validación de campos.
-- Diseño responsive para computadora y celular.
-- Páginas protegidas por sesión y por rol, y cierre de sesión automático si el token vence.
-- Mensajes con el error que regresa la API cuando algo falla.
+- Registro de cuentas e inicio de sesión real con la API, con cuatro roles: beneficiario, comercio, organización y administrador.
+- Todas las pantallas usan la API: listas, detalles, altas, ediciones y eliminaciones. Los nombres de los campos son los mismos que regresa la API.
+- Donaciones con el flujo completo: el comercio dona, las organizaciones reclaman, el comercio asigna a la primera que llegó (cola FIFO) y la organización confirma la recepción.
+- Solicitudes de apoyo atendidas en orden de llegada: al atender una, se crea su entrega.
+- Inventario cuya cantidad se calcula con los lotes, y avisos de caducidad con colores (caducado, caduca pronto, pasó consumo preferente).
+- Recetas con ingredientes por cantidad o en texto ("al gusto") y recomendaciones calculadas para el tamaño de cada familia.
+- Mensajes cuando una lista no tiene registros, cuando un detalle no existe o cuando la API regresa un error.
+- Formularios con validación antes de enviar (campos obligatorios, fechas y cantidades).
+- Diseño responsive: en celular una columna y en laptop los formularios aprovechan el ancho.
+- Páginas protegidas por sesión y por rol, cierre de sesión automático si el token vence, y validación de los parámetros de la URL antes de llamar a la API.
 
 ## Autores
 
