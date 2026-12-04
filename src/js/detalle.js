@@ -37,7 +37,14 @@ import {
 
 
 const modulo = document.body.dataset.modulo;
-const id = new URLSearchParams(window.location.search).get("id");
+
+// El id viene de la URL: solo se acepta un número entero positivo (evita peticiones falsificadas)
+function leerId() {
+  const valor = Number.parseInt(new URLSearchParams(window.location.search).get("id") ?? "", 10);
+  return Number.isInteger(valor) && valor > 0 ? valor : null;
+}
+
+const id = leerId();
 
 // Solicitudes: "Frijol negro 2 kg, Arroz 1 kg"
 function textoAlimentos(alimentos) {
