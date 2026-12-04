@@ -6,7 +6,8 @@ import {
   obtenerSolicitud,
   obtenerPreferencia,
   obtenerIngredientes,
-  obtenerAlergias,
+  obtenerMisAlergias,
+  completarEntrega,
   obtenerSolicitudOrganizacion,
   obtenerEntrega,
   obtenerInventario,
@@ -29,11 +30,22 @@ import {
   ESTADOS_DONACION,
   ESTADOS_RECLAMO,
   ESTADOS_INVENTARIO,
+  ESTADOS_SOLICITUD,
+  ESTADOS_ENTREGA,
+  ESTADOS_CATALOGO,
 } from "./datos.js";
 
 
 const modulo = document.body.dataset.modulo;
 const id = new URLSearchParams(window.location.search).get("id");
+
+// Solicitudes: "Frijol negro 2 kg, Arroz 1 kg"
+function textoAlimentos(alimentos) {
+  if (!alimentos || alimentos.length === 0) {
+    return "Sin alimentos";
+  }
+  return alimentos.map((a) => `${a.nombreAlimento} ${a.cantidad} ${a.unidad}`).join(", ");
+}
 
 // Mi perfil: los datos del perfil de cada rol, con los nombres de la API
 function camposDelPerfil({ cuenta, perfil }) {
@@ -76,53 +88,57 @@ function camposDelPerfil({ cuenta, perfil }) {
 const modulos = {
   recetas: {
     obtener: obtenerReceta,
-    titulo: (receta) => receta.Nombre_Receta,
+    titulo: (receta) => receta.nombreReceta,
     campos: (receta) => [
-      ["Descripción", receta.Descripcion],
-      ["Tiempo de preparación", `${receta.Tiempo_Preparacion} minutos`],
-      ["Porciones", receta.Porciones],
-      ["Costo estimado", `$${receta.Costo}`],
+      ["Descripción", receta.descripcion || "Sin descripción"],
+      ["Tiempo de preparación", `${receta.tiempoPreparacion ?? "-"} minutos`],
+      ["Porciones", receta.porciones ?? "-"],
+      ["Costo estimado", `$${receta.costoEstimado ?? 0}`],
+      ["Costo por porción", `$${receta.costoPorPorcion ?? 0}`],
+      ["Cómo servirla", receta.propuesta || "Sin propuesta"],
     ],
   },
   solicitudes: {
     obtener: obtenerSolicitud,
-    titulo: (solicitud) => `Solicitud del ${solicitud.Fecha_Solicitud}`,
-    campos: (solicitud) => [
-      ["Organización", solicitud.Nombre_Org],
-      ["Motivo", solicitud.Motivo],
-      ["Integrantes", solicitud.Integrantes],
-      ["Prioridad", solicitud.Prioridad],
-      ["Estado", solicitud.Estado],
+    titulo: (s) => `Solicitud del ${s.fechaSolicitud}`,
+    campos: (s) => [
+      ["Estado", ESTADOS_SOLICITUD[s.estado] ?? s.estado],
+      ["Motivo", s.motivo],
+      ["Alimentos", textoAlimentos(s.alimentos)],
+      ["Integrantes", s.numeroIntegrantes ?? "-"],
+      ["Prioridad", s.prioridad ?? "-"],
     ],
   },
   preferencias: {
     obtener: obtenerPreferencia,
-    titulo: (preferencia) => `Preferencia: ${preferencia.Tipo}`,
-    campos: (preferencia) => [
-      ["Tipo", preferencia.Tipo],
-      ["Descripción", preferencia.Descripcion],
-      ["Observaciones", preferencia.Observaciones || "Sin observaciones"],
+    titulo: (p) => `Preferencia: ${p.tipoPreferencia}`,
+    campos: (p) => [
+      ["Tipo", p.tipoPreferencia],
+      ["Descripción", p.descripcion || "Sin descripción"],
+      ["Observaciones", p.observaciones || "Sin observaciones"],
     ],
   },
   "solicitudes-org": {
     obtener: obtenerSolicitudOrganizacion,
-    titulo: (s) => `Solicitud de ${s.Familia}`,
+    titulo: (s) => `Solicitud de ${s.nombreBeneficiario}`,
     campos: (s) => [
-      ["Fecha", s.Fecha_Solicitud],
-      ["Motivo", s.Motivo],
-      ["Integrantes", s.Integrantes],
-      ["Prioridad", s.Prioridad],
-      ["Estado", s.Estado],
+      ["Fecha", s.fechaSolicitud],
+      ["Estado", ESTADOS_SOLICITUD[s.estado] ?? s.estado],
+      ["Motivo", s.motivo],
+      ["Alimentos", textoAlimentos(s.alimentos)],
+      ["Integrantes", s.numeroIntegrantes ?? "-"],
+      ["Prioridad", s.prioridad ?? "-"],
     ],
   },
   entregas: {
     obtener: obtenerEntrega,
-    titulo: (e) => `Entrega del ${e.Fecha_Entrega}`,
+    titulo: (e) => `Entrega para ${e.nombreBeneficiario}`,
     campos: (e) => [
-      ["Solicitud", `#${e.ID_Solicitud}`],
-      ["Responsable", e.Responsable],
-      ["Estado", e.Estado],
-      ["Observaciones", e.Observaciones || "Sin observaciones"],
+      ["Solicitud", `#${e.idSolicitud}`],
+      ["Fecha de entrega", e.fechaEntrega ?? "Sin fecha"],
+      ["Responsable", e.responsable || "Sin asignar"],
+      ["Estado", ESTADOS_ENTREGA[e.estado] ?? e.estado],
+      ["Observaciones", e.observaciones || "Sin observaciones"],
     ],
   },
   inventarios: {
@@ -148,13 +164,13 @@ const modulos = {
   },
   beneficiarios: {
     obtener: obtenerBeneficiario,
-    titulo: (b) => `${b.Nombre_Beneficiario} ${b.Apaterno} ${b.Amaterno}`,
+    titulo: (b) => [b.nombre, b.apellido, b.apellidoMaterno].filter(Boolean).join(" "),
     campos: (b) => [
-      ["Teléfono", b.Telefono_Beneficiario],
-      ["Correo", b.Correo_Beneficiario || "Sin correo"],
-      ["Integrantes de la familia", b.Integrantes],
-      ["Dirección", `${b.Calle} ${b.Numero}`],
-      ["Colonia", b.Nombre_Colonia],
+      ["Teléfono", b.telefono || "Sin teléfono"],
+      ["Correo", b.correo || "Sin correo"],
+      ["Integrantes de la familia", b.numeroIntegrantes],
+      ["Dirección", [b.calle, b.numero].filter(Boolean).join(" ") || "Sin dirección"],
+      ["Colonia", b.colonia || "Sin colonia"],
     ],
   },
   lotes: {
@@ -193,16 +209,16 @@ const modulos = {
   },
     "alimentos-admin": {
     obtener: obtenerAlimento,
-    titulo: (a) => a.Nombre_Alimento,
+    titulo: (a) => a.nombreAlimento,
     campos: (a) => [
-      ["Categoría", a.Nombre_Categoria],
-      ["Descripción", a.Descripcion],
-      ["Unidad de medida", a.Unidad_Medida],
-      ["Calorías", `${a.Calorias} kcal`],
-      ["Proteínas", `${a.Proteinas} g`],
-      ["Carbohidratos", `${a.Carbohidratos} g`],
-      ["Grasas", `${a.Grasas} g`],
-      ["Estado", a.Estado],
+      ["Categoría", a.nombreCategoria],
+      ["Descripción", a.descripcion || "Sin descripción"],
+      ["Unidad de medida", `${a.nombreUnidad} (${a.abreviatura})`],
+      ["Calorías por porción", `${a.caloriasPorcion ?? 0} kcal`],
+      ["Proteínas", `${a.proteinas ?? 0} g`],
+      ["Carbohidratos", `${a.carbohidratos ?? 0} g`],
+      ["Grasas", `${a.grasas ?? 0} g`],
+      ["Estado", ESTADOS_CATALOGO[a.estado]],
     ],
   },
     perfil: {
@@ -235,16 +251,17 @@ async function mostrarIngredientes() {
   ingredientes.forEach((ingrediente) => {
     const fila = document.createElement("tr");
     fila.append(
-      crearCelda(ingrediente.Nombre_Alimento),
-      crearCelda(ingrediente.Cantidad),
-      crearCelda(ingrediente.Unidad_Medida),
+      crearCelda(ingrediente.nombreAlimento),
+      // Lleva una cantidad con unidad, o un texto como "al gusto"
+      crearCelda(ingrediente.cantidad ?? ingrediente.cantidadTexto),
+      crearCelda(ingrediente.cantidad === null ? "" : ingrediente.unidad),
     );
     cuerpo.appendChild(fila);
   });
 }
 
-async function mostrarAlergias(idUsuario) {
-  const alergias = await obtenerAlergias(idUsuario);
+async function mostrarAlergias() {
+  const alergias = await obtenerMisAlergias();
 
   if (alergias.length === 0) {
     document.querySelector("#mensaje-sin-alergias").hidden = false;
@@ -254,7 +271,7 @@ async function mostrarAlergias(idUsuario) {
   const lista = document.querySelector("#alergias");
   alergias.forEach((alergia) => {
     const item = document.createElement("li");
-    item.textContent = alergia.Nombre_Alergia;
+    item.textContent = alergia.nombreAlergia;
     lista.appendChild(item);
   });
 }
@@ -462,7 +479,21 @@ async function mostrarDetalle() {
     await mostrarIngredientes();
   }
   if (modulo === "preferencias") {
-    await mostrarAlergias(registro.ID_Usuario);
+    await mostrarAlergias();
+  }
+  // Solicitud: solo una pendiente se puede editar
+  if (modulo === "solicitudes" && registro.estado !== "pendiente") {
+    document.querySelector("#boton-editar").hidden = true;
+  }
+  // Entrega: se marca como entregada; ya entregada no se edita
+  if (modulo === "entregas") {
+    if (registro.estado === "pendiente") {
+      activarAccion(config, "#boton-completar", completarEntrega, "Entrega registrada como entregada.", async () => {
+        document.querySelector("#boton-editar").hidden = true;
+      });
+    } else {
+      document.querySelector("#boton-editar").hidden = true;
+    }
   }
   if (modulo === "donaciones") {
     await prepararDonacionComercio(config, registro);
