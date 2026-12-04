@@ -28,6 +28,7 @@ import {
   ROLES_TEXTO,
   ESTADOS_DONACION,
   ESTADOS_RECLAMO,
+  ESTADOS_INVENTARIO,
 } from "./datos.js";
 
 
@@ -126,11 +127,13 @@ const modulos = {
   },
   inventarios: {
     obtener: obtenerInventario,
-    titulo: (i) => i.Nombre_Alimento,
+    titulo: (i) => i.nombreAlimento,
     campos: (i) => [
-      ["Cantidad disponible", `${i.Cantidad} ${i.Unidad_Medida}`],
-      ["Estado", i.Estado],
-      ["Última actualización", i.Fecha_Actualizacion],
+      ["Cantidad disponible", `${i.cantidadDisponible} ${i.abreviatura} (suma de sus lotes)`],
+      ["Lotes", i.totalLotes],
+      ["Próxima caducidad", i.proximaCaducidad ?? "Sin lotes con fecha"],
+      ["Estado", ESTADOS_INVENTARIO[i.estado]],
+      ["Última actualización", i.fechaActualizacion.replace("T", " ").slice(0, 16)],
     ],
   },
   donaciones: {
@@ -156,14 +159,14 @@ const modulos = {
   },
   lotes: {
     obtener: obtenerLote,
-    titulo: (l) => `Lote de ${l.Nombre_Alimento}`,
+    titulo: (l) => `Lote ${l.numeroLote} de ${l.nombreAlimento}`,
     campos: (l) => [
-      ["Aviso", l.Aviso],
-      ["Tiempo", l.Dias_Texto],
-      ["Stock", `${l.Stock} de ${l.Cantidad_Inicial} ${l.Unidad_Medida}`],
-      ["Fecha de recepción", l.Fecha_Recepcion],
-      ["Consumo preferente", l.Fecha_Preferente],
-      ["Caducidad", l.Fecha_Caducidad],
+      ["Aviso", l.aviso],
+      ["Tiempo", l.diasTexto],
+      ["Cantidad", `Quedan ${l.cantidadActual} de ${l.cantidadInicial} ${l.abreviatura}`],
+      ["Fecha de recepción", l.fechaRecepcion ?? "Sin registrar"],
+      ["Consumo preferente", l.fechaConsumoPref ?? "Sin registrar"],
+      ["Caducidad", l.fechaCaducidad ?? "Sin registrar"],
     ],
   },
   "donaciones-org": {
@@ -472,8 +475,8 @@ async function mostrarDetalle() {
   // "Donar este lote" lleva el lote al formulario de donación
   const botonDonar = document.querySelector("#boton-donar");
   if (botonDonar) {
-    if (registro.Aviso === "Caducado") {
-      botonDonar.hidden = true; // un lote caducado no se dona
+    if (registro.aviso === "Caducado" || Number(registro.cantidadActual) === 0) {
+    botonDonar.hidden = true; // un lote caducado o vacío no se dona
     } else {
       botonDonar.href = `${botonDonar.getAttribute("href")}?lote=${id}`;
     }
