@@ -20,6 +20,7 @@ import {
   ESTADOS_ORGANIZACION,
   ESTADOS_DONACION,
   ESTADOS_RECLAMO,
+  ESTADOS_INVENTARIO,
 } from "./datos.js";
 
 const modulo = document.body.dataset.modulo;
@@ -89,13 +90,14 @@ const modulos = {
   },
   inventarios: {
     obtener: obtenerInventarios,
-    id: "ID_Inventario",
+    id: "idInventario",
     detalle: "inventario-detalle-com.html",
     columnas: (i) => [
-      i.Nombre_Alimento,
-      `${i.Cantidad} ${i.Unidad_Medida}`,
-      i.Estado,
-      i.Fecha_Actualizacion,
+      i.nombreAlimento,
+      `${i.cantidadDisponible} ${i.abreviatura}`,
+      i.totalLotes,
+      i.proximaCaducidad ?? "Sin lotes",
+      ESTADOS_INVENTARIO[i.estado],
     ],
   },
   donaciones: {
@@ -122,16 +124,16 @@ const modulos = {
   },
   lotes: {
     obtener: obtenerLotes,
-    id: "ID_Lote",
+    id: "idLote",
     detalle: "lote-detalle-com.html",
     columnas: (l) => [
-      l.Nombre_Alimento,
-      `${l.Stock} ${l.Unidad_Medida}`,
-      l.Fecha_Caducidad,
-      l.Dias_Texto,
-      l.Aviso,
+      l.nombreAlimento,
+      `${l.cantidadActual} ${l.abreviatura}`,
+      l.fechaCaducidad ?? "Sin fecha",
+      l.diasTexto,
+      l.aviso,
     ],
-    clase: (l) => clasesAviso[l.Aviso],
+    clase: (l) => clasesAviso[l.aviso],
   },
   "donaciones-org": {
     obtener: obtenerDonacionesRecibidas,

@@ -9,6 +9,8 @@ import {
   obtenerEntrega,
   obtenerSolicitudesOrganizacion,
   obtenerInventario,
+  guardarInventario,
+  eliminarInventario,
   obtenerDonacion,
   obtenerDetallesDonacion,
   guardarDonacion,
@@ -17,6 +19,8 @@ import {
   obtenerBeneficiario,
   obtenerColonias,
   obtenerLote,
+  guardarLote,
+  eliminarLote,
   obtenerInventarios,
   obtenerAlimento,
   obtenerCategoria,
@@ -62,6 +66,8 @@ const modulos = {
     obtener: obtenerInventario,
     tituloEditar: "Editar producto",
     lista: "inventarios-com.html",
+    guardar: guardarInventario,
+    eliminar: eliminarInventario,
   },
   beneficiarios: {
     obtener: obtenerBeneficiario,
@@ -84,6 +90,8 @@ const modulos = {
     tituloEditar: "Editar lote",
     lista: "lotes-com.html",
     validar: validarLote,
+    guardar: guardarLote,
+    eliminar: eliminarLote,
   },
   "alimentos-admin": {
     obtener: obtenerAlimento,
@@ -153,18 +161,16 @@ async function cargarSolicitudesOrganizacion() {
   });
 }
 
+// Inventario: los alimentos activos del catálogo (API)
 async function cargarAlimentos() {
-  const select = document.querySelector("#ID_Alimento");
+  const select = document.querySelector("#idAlimento");
   if (!select) {
     return;
   }
 
-  const alimentos = await obtenerAlimentos();
+  const alimentos = await obtenerAlimentosActivos();
   alimentos.forEach((alimento) => {
-    const opcion = document.createElement("option");
-    opcion.value = alimento.ID_Alimento;
-    opcion.textContent = `${alimento.Nombre_Alimento} (${alimento.Unidad_Medida})`;
-    select.appendChild(opcion);
+    select.add(new Option(`${alimento.nombreAlimento} (${alimento.abreviatura})`, alimento.idAlimento));
   });
 }
 
@@ -183,40 +189,33 @@ async function cargarColonias() {
   });
 }
 
-// Reglas del lote (las mismas que están en el diccionario de datos)
+// Reglas del lote (las mismas que revisa la API)
 function validarLote() {
-  const {
-    Fecha_Recepcion,
-    Fecha_Preferente,
-    Fecha_Caducidad,
-    Cantidad_Inicial,
-    Stock,
-  } = formulario.elements;
+  const { fechaRecepcion, fechaConsumoPref, fechaCaducidad, cantidadInicial, cantidadActual } =
+    formulario.elements;
 
-  if (Fecha_Caducidad.value <= Fecha_Recepcion.value) {
-    return "La fecha de caducidad debe ser posterior a la de recepción.";
+  if (fechaCaducidad.value && fechaCaducidad.value < fechaRecepcion.value) {
+    return "La fecha de caducidad no puede ser antes de la de recepción.";
   }
-  if (Fecha_Preferente.value > Fecha_Caducidad.value) {
-    return "La fecha de consumo preferente no puede ser posterior a la de caducidad.";
+  if (fechaConsumoPref.value && fechaCaducidad.value && fechaConsumoPref.value > fechaCaducidad.value) {
+    return "La fecha de consumo preferente no puede ser después de la de caducidad.";
   }
-  if (Number(Stock.value) > Number(Cantidad_Inicial.value)) {
-    return "El stock no puede ser mayor que la cantidad recibida.";
+  if (cantidadActual.value && Number(cantidadActual.value) > Number(cantidadInicial.value)) {
+    return "Lo que queda no puede ser más que lo que se recibió.";
   }
   return null;
 }
 
+// Lote: los productos del inventario del comercio (API)
 async function cargarInventarios() {
-  const select = document.querySelector("#ID_Inventario");
+  const select = document.querySelector("#idInventario");
   if (!select) {
     return;
   }
 
   const inventarios = await obtenerInventarios();
   inventarios.forEach((inventario) => {
-    const opcion = document.createElement("option");
-    opcion.value = inventario.ID_Inventario;
-    opcion.textContent = `${inventario.Nombre_Alimento} (${inventario.Unidad_Medida})`;
-    select.appendChild(opcion);
+    select.add(new Option(`${inventario.nombreAlimento} (${inventario.abreviatura})`, inventario.idInventario));
   });
 }
 
@@ -402,8 +401,16 @@ async function prepararFilasDonacion() {
     .querySelector("#agregar-alimento")
     .addEventListener("click", () => crearFilaDonacion());
 
-  // Al editar se cargan los alimentos guardados; al crear, una fila vacía
-  const guardados = id ? await obtenerDetallesDonacion(id) : [];
+  // Al editar se cargan los alimentos guardados. Si se viene de "Donar este lote",
+  // la fila sale llena con lo que queda del lote. Si no, una fila vacía
+  const idLote = new URLSearchParams(window.location.search).get("lote");
+  let guardados = [];
+  if (id) {
+    guardados = await obtenerDetallesDonacion(id);
+  } else if (idLote) {
+    const lote = await obtenerLote(idLote);
+    guardados = [{ ...lote, cantidad: lote.cantidadActual }];
+  }
   if (guardados.length > 0) {
     guardados.forEach((detalle) => crearFilaDonacion(detalle));
   } else {
