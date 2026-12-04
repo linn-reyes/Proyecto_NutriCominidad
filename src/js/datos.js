@@ -1,4 +1,5 @@
 import { obtenerUsuario } from './sesion.js';
+import { api } from './api.js';
 
 const ID_BENEFICIARIO_ACTUAL = 1;
 
@@ -550,27 +551,31 @@ function agregarResponsableCuenta(organizacion) {
   };
 }
 
-// Primero las pendientes (en orden de llegada), luego activas y rechazadas
+// ---- Administrador: organizaciones (API) ----
+
+// Cómo se muestra cada estado que regresa la API
+export const ESTADOS_ORGANIZACION = {
+  pendiente: 'Pendiente',
+  activo: 'Activa',
+  rechazado: 'Rechazada',
+};
+
+// Primero las pendientes, luego las activas y al final las rechazadas
+const ORDEN_ESTADO = { pendiente: 0, activo: 1, rechazado: 2 };
+
 export async function obtenerTodasOrganizaciones() {
-  const orden = { Pendiente: 0, Activa: 1, Rechazada: 2 };
-  return organizaciones
-    .map(agregarResponsableCuenta)
-    .sort((a, b) => orden[a.Estatus_Org] - orden[b.Estatus_Org]);
+  const organizaciones = await api.get('/api/organizaciones/todas');
+  return organizaciones.sort((a, b) => ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado]);
 }
 
 export async function obtenerOrganizacionAdmin(id) {
-  const organizacion = organizaciones.find((o) => o.ID_Organizacion === Number(id));
-  return organizacion ? agregarResponsableCuenta(organizacion) : undefined;
+  return api.get(`/api/organizaciones/${id}`);
 }
 
-export async function cambiarEstatusOrganizacion(id, nuevoEstatus) {
-  const organizacion = organizaciones.find((o) => o.ID_Organizacion === Number(id));
-  if (organizacion?.Estatus_Org === 'Pendiente') {
-    organizacion.Estatus_Org = nuevoEstatus;
-  }
-  return organizacion ? agregarResponsableCuenta(organizacion) : undefined;
+// estado: "activo" o "rechazado". La API solo lo permite si está pendiente (si no, 400)
+export async function cambiarEstatusOrganizacion(id, estado) {
+  return api.put(`/api/organizaciones/${id}/estado`, { estado });
 }
-
 // ---- Administrador: catálogo de alimentos y categorías ----
 function agregarCategoria(alimento) {
   const categoria = categorias.find((c) => c.ID_Categoria === alimento.ID_Categoria);
