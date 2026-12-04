@@ -14,73 +14,93 @@
       <a class="main__volver" href="perfil.html">&larr; Volver a mi perfil</a>
 
       <section class="seccion">
-        <h2 class="seccion__titulo" id="titulo">Editar mis datos</h2>
-        <p class="seccion__texto">Mantén tus datos de contacto actualizados.</p>
+        <h2 class="seccion__titulo" id="titulo">Editar mi perfil</h2>
+        <p class="seccion__texto">
+          Mantén actualizados los datos de tu comercio, organización o familia.
+          Tu nombre y correo de la cuenta no se cambian aquí.
+        </p>
 
         <form class="formulario" id="formulario" action="#" method="post">
-          <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Nombre_Usuario"
-              >Nombre:</label
-            >
-            <input
-              class="formulario__input"
-              type="text"
-              id="Nombre_Usuario"
-              name="Nombre_Usuario"
-              minlength="2"
-              maxlength="50"
-              autocomplete="given-name"
-              required
-            />
-          </div>
+          <!-- formulario.js deja solo la sección del rol de la cuenta -->
+          <fieldset class="formulario__grupo" data-perfil="comercio">
+            <legend class="formulario__etiqueta">Mi comercio</legend>
 
-          <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="APaterno"
-              >Apellido paterno:</label
-            >
-            <input
-              class="formulario__input"
-              type="text"
-              id="APaterno"
-              name="APaterno"
-              minlength="2"
-              maxlength="50"
-              autocomplete="family-name"
-              required
-            />
-          </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombreComercial">Nombre comercial:</label>
+              <input class="formulario__input" type="text" id="nombreComercial"
+                name="nombreComercial" maxlength="120" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipoComercio">Tipo de comercio:</label>
+              <input class="formulario__input" type="text" id="tipoComercio"
+                name="tipoComercio" maxlength="60" placeholder="Ej. Mercado, panadería" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="razonSocial">Razón social:</label>
+              <input class="formulario__input" type="text" id="razonSocial"
+                name="razonSocial" maxlength="150" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccionComercio">Dirección:</label>
+              <input class="formulario__input" type="text" id="direccionComercio"
+                name="direccion" maxlength="200" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="coloniaComercio">Colonia:</label>
+              <input class="formulario__input" type="text" id="coloniaComercio"
+                name="colonia" maxlength="100" />
+            </div>
+          </fieldset>
 
-          <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Telefono"
-              >Teléfono (10 dígitos):</label
-            >
-            <input
-              class="formulario__input"
-              type="tel"
-              id="Telefono"
-              name="Telefono"
-              pattern="\d{10}"
-              inputmode="numeric"
-              maxlength="10"
-              autocomplete="tel"
-              required
-            />
-          </div>
+          <fieldset class="formulario__grupo" data-perfil="organizacion">
+            <legend class="formulario__etiqueta">Mi organización</legend>
 
-          <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Correo">Correo:</label>
-            <input
-              class="formulario__input"
-              type="email"
-              id="Correo"
-              name="Correo"
-              readonly
-            />
-            <p class="formulario__ayuda">
-              Tu correo es tu usuario para iniciar sesión y no se puede cambiar
-              aquí.
-            </p>
-          </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="nombreOrganizacion">Nombre de la organización:</label>
+              <input class="formulario__input" type="text" id="nombreOrganizacion"
+                name="nombreOrganizacion" maxlength="120" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="tipoOrganizacion">Tipo de organización:</label>
+              <input class="formulario__input" type="text" id="tipoOrganizacion"
+                name="tipoOrganizacion" maxlength="60" placeholder="Ej. Banco de alimentos" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="responsable">Responsable:</label>
+              <input class="formulario__input" type="text" id="responsable"
+                name="responsable" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="direccionOrganizacion">Dirección:</label>
+              <input class="formulario__input" type="text" id="direccionOrganizacion"
+                name="direccion" maxlength="200" />
+            </div>
+          </fieldset>
+
+          <fieldset class="formulario__grupo" data-perfil="beneficiario">
+            <legend class="formulario__etiqueta">Mi familia</legend>
+
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="numeroIntegrantes">Número de integrantes:</label>
+              <input class="formulario__input" type="number" id="numeroIntegrantes"
+                name="numeroIntegrantes" min="1" max="30" required />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="coloniaBeneficiario">Colonia:</label>
+              <input class="formulario__input" type="text" id="coloniaBeneficiario"
+                name="colonia" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="calle">Calle:</label>
+              <input class="formulario__input" type="text" id="calle"
+                name="calle" maxlength="100" />
+            </div>
+            <div class="formulario__campo">
+              <label class="formulario__etiqueta" for="numero">Número:</label>
+              <input class="formulario__input" type="text" id="numero"
+                name="numero" maxlength="15" />
+            </div>
+          </fieldset>
 
           <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
 

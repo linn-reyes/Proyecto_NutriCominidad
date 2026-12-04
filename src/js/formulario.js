@@ -23,8 +23,10 @@ import {
   obtenerIngredientes,
   obtenerAlergia,
   eliminarAlergia,
-  obtenerUsuarioActual,
+  obtenerMiPerfilDeRol,
+  guardarMiPerfil,
 } from "./datos.js";
+import { obtenerUsuario } from "./sesion.js";
 
 
 const modulo = document.body.dataset.modulo;
@@ -98,8 +100,9 @@ const modulos = {
     eliminar: eliminarAlergia,
   },
   perfil: {
-    obtener: obtenerUsuarioActual,
-    tituloEditar: "Editar mis datos",
+    obtener: obtenerMiPerfilDeRol,
+    guardar: guardarMiPerfil,
+    tituloEditar: "Editar mi perfil",
     lista: "perfil.html",
     siempreEditar: true,
   },
@@ -516,7 +519,26 @@ formulario.addEventListener("submit", async (evento) => {
   }, 1200);
 });
 
+// Mi perfil: solo se deja la sección del rol de la cuenta; las demás se quitan
+// para que sus campos obligatorios no estorben ni se envíen
+function prepararPerfil() {
+  const rol = obtenerUsuario()?.role;
+  document.querySelectorAll("[data-perfil]").forEach((seccion) => {
+    if (seccion.dataset.perfil !== rol) {
+      seccion.remove();
+    }
+  });
+
+  if (!document.querySelector("[data-perfil]")) {
+    mostrarMensaje("Tu cuenta no tiene un perfil que editar.", true);
+    formulario.querySelector('button[type="submit"]').disabled = true;
+  }
+}
+
 async function iniciar() {
+  if (modulo === "perfil") {
+    prepararPerfil();
+  }
   await cargarOrganizaciones();
   await cargarSolicitudesOrganizacion();
   await cargarAlimentos();
