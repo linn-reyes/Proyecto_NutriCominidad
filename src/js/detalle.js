@@ -20,12 +20,50 @@ import {
   cambiarEstatusOrganizacion,
   obtenerAlimento,
   obtenerPerfil, 
-  ESTADOS_ORGANIZACION
+  ESTADOS_ORGANIZACION,
+  ROLES_TEXTO
 } from "./datos.js";
 
 
 const modulo = document.body.dataset.modulo;
 const id = new URLSearchParams(window.location.search).get("id");
+
+// Mi perfil: los datos del perfil de cada rol, con los nombres de la API
+function camposDelPerfil({ cuenta, perfil }) {
+  if (cuenta.role === "admin") {
+    return [];
+  }
+  if (!perfil) {
+    return [["Perfil", "Todavía no registras tu perfil. Usa «Editar mi perfil» para completarlo."]];
+  }
+
+  const valor = (dato) => dato || "Sin registrar";
+
+  if (cuenta.role === "comercio") {
+    return [
+      ["Comercio", perfil.nombreComercial],
+      ["Tipo de comercio", valor(perfil.tipoComercio)],
+      ["Razón social", valor(perfil.razonSocial)],
+      ["Dirección", valor(perfil.direccion)],
+      ["Colonia", valor(perfil.colonia)],
+    ];
+  }
+  if (cuenta.role === "organizacion") {
+    return [
+      ["Organización", perfil.nombreOrganizacion],
+      ["Estado", ESTADOS_ORGANIZACION[perfil.estado]],
+      ["Tipo de organización", valor(perfil.tipoOrganizacion)],
+      ["Responsable", valor(perfil.responsable)],
+      ["Dirección", valor(perfil.direccion)],
+    ];
+  }
+  return [
+    ["Integrantes de la familia", perfil.numeroIntegrantes],
+    ["Colonia", valor(perfil.colonia)],
+    ["Calle", valor(perfil.calle)],
+    ["Número", valor(perfil.numero)],
+  ];
+}
 
 // Qué dato se consulta y qué campos se muestran en cada módulo
 const modulos = {
@@ -160,19 +198,12 @@ const modulos = {
   },
     perfil: {
     obtener: obtenerPerfil,
-    titulo: (u) => `${u.Nombre_Usuario} ${u.APaterno}`,
-    campos: (u) => {
-      const campos = [
-        ["Tipo de cuenta", u.Nombre_Rol],
-        ["Correo", u.Correo],
-        ["Teléfono", u.Telefono],
-        ["Miembro desde", u.Fecha_Registro],
-      ];
-      if (u.Administra.length > 0) {
-        campos.push(["Administra", u.Administra.join(", ")]);
-      }
-      return campos;
-    },
+    titulo: (p) => p.cuenta.name,
+    campos: (p) => [
+      ["Tipo de cuenta", ROLES_TEXTO[p.cuenta.role]],
+      ["Correo", p.cuenta.email],
+      ...camposDelPerfil(p),
+    ],
   },
 };
 
@@ -349,6 +380,11 @@ async function mostrarDetalle() {
 
   if (modulo === "organizaciones-admin") {
     prepararValidacion(config, registro);
+  }
+
+  // La cuenta de administrador no tiene un perfil de rol que editar
+  if (modulo === "perfil" && registro.cuenta.role === "admin") {
+    document.querySelector("#boton-editar-perfil")?.remove();
   }
 }
 
