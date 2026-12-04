@@ -10,12 +10,14 @@ import {
   obtenerSolicitudesOrganizacion,
   obtenerInventario,
   obtenerDonacion,
+  obtenerDetallesDonacion,
+  guardarDonacion,
+  obtenerAlimentosActivos,
   obtenerAlimentos,
   obtenerBeneficiario,
   obtenerColonias,
   obtenerLote,
   obtenerInventarios,
-  obtenerLotes,
   obtenerAlimento,
   obtenerCategoria,
   obtenerCategorias,
@@ -70,6 +72,12 @@ const modulos = {
     obtener: obtenerDonacion,
     tituloEditar: "Editar donación",
     lista: "donaciones-com.html",
+    validar: validarDonacion,
+    guardar: (datos, id) =>
+      guardarDonacion(
+        { observaciones: datos.observaciones || null, detalles: leerFilasDonacion() },
+        id,
+      ),
   },
   lotes: {
     obtener: obtenerLote,
@@ -213,56 +221,6 @@ async function cargarInventarios() {
 }
 
 // ---- Donación: elegir de qué lotes se dona ----
-function entradasLotes() {
-  return [...document.querySelectorAll("[data-lote]")];
-}
-
-function actualizarTotal() {
-  const total = entradasLotes().reduce(
-    (suma, entrada) => suma + Number(entrada.value || 0),
-    0,
-  );
-  document.querySelector("#Cantidad").value = total;
-}
-
-async function cargarLotesDonacion() {
-  const contenedor = document.querySelector("#lista-lotes");
-  if (!contenedor) {
-    return;
-  }
-
-  const lotes = (await obtenerLotes()).filter(
-    (lote) => lote.Stock > 0 && lote.Aviso !== "Caducado",
-  );
-
-  if (lotes.length === 0) {
-    document.querySelector("#sin-lotes").hidden = false;
-    return;
-  }
-
-  lotes.forEach((lote) => {
-    const campo = document.createElement("div");
-    campo.className = "formulario__lote";
-
-    const etiqueta = document.createElement("label");
-    etiqueta.className = "formulario__etiqueta";
-    etiqueta.htmlFor = `lote-${lote.ID_Lote}`;
-    etiqueta.textContent = `${lote.Nombre_Alimento} · ${lote.Dias_Texto} · hay ${lote.Stock} ${lote.Unidad_Medida}`;
-
-    const entrada = document.createElement("input");
-    entrada.className = "formulario__input";
-    entrada.type = "number";
-    entrada.id = `lote-${lote.ID_Lote}`;
-    entrada.min = "0";
-    entrada.max = String(lote.Stock);
-    entrada.value = "0";
-    entrada.dataset.lote = lote.ID_Lote;
-    entrada.addEventListener("input", actualizarTotal);
-
-    campo.append(etiqueta, entrada);
-    contenedor.appendChild(campo);
-  });
-}
 
 async function cargarCategorias() {
   const select = document.querySelector("#ID_Categoria");
@@ -277,23 +235,6 @@ async function cargarCategorias() {
     opcion.textContent = categoria.Nombre_Categoria;
     select.appendChild(opcion);
   });
-}
-
-// Si se viene desde "Donar este lote", ese lote ya aparece lleno
-function preseleccionarLote() {
-  const idLote = new URLSearchParams(window.location.search).get("lote");
-  if (!idLote) {
-    return;
-  }
-
-  const entrada = document.querySelector(`[data-lote="${CSS.escape(idLote)}"]`);
-  if (!entrada) {
-    return;
-  }
-
-  entrada.value = entrada.max;
-  entrada.focus();
-  actualizarTotal();
 }
 
 // ---- Receta: filas de ingredientes que se agregan y se quitan ----
@@ -390,20 +331,115 @@ function validarReceta() {
   return null;
 }
 
-function validarDonacion() {
-  if (id) {
-    return null; // al editar, los alimentos no cambian
+
+// ---- Donación: filas de alimento, cantidad y fechas ----
+let alimentosDonacion = [];
+let siguienteFilaDonacion = 1;
+
+function crearControl(tipo, numero, nombre) {
+  const control = document.createElement(tipo);
+  control.className = tipo === "select" ? "formulario__select" : "formulario__input";
+  control.id = `${nombre}-${numero}`;
+  control.dataset.campo = nombre; // así se lee al guardar
+  return control;
+}
+
+function crearFilaDonacion(detalle = {}) {
+  const numero = siguienteFilaDonacion++;
+
+  const alimento = crearControl("select", numero, "idAlimento");
+  alimento.required = true;
+  alimento.add(new Option("Selecciona un alimento", ""));
+  alimentosDonacion.forEach((a) => {
+    alimento.add(new Option(`${a.nombreAlimento} (${a.abreviatura})`, a.idAlimento));
+  });
+  alimento.value = detalle.idAlimento ?? "";
+
+  const cantidad = crearControl("input", numero, "cantidad");
+  cantidad.type = "number";
+  cantidad.min = "0.01";
+  cantidad.step = "0.01";
+  cantidad.required = true;
+  cantidad.value = detalle.cantidad ?? "";
+
+  const caducidad = crearControl("input", numero, "fechaCaducidad");
+  caducidad.type = "date";
+  caducidad.value = detalle.fechaCaducidad ?? "";
+
+  const preferente = crearControl("input", numero, "fechaConsumoPref");
+  preferente.type = "date";
+  preferente.value = detalle.fechaConsumoPref ?? "";
+
+  const quitar = document.createElement("button");
+  quitar.className = "formulario__secundario";
+  quitar.type = "button";
+  quitar.textContent = "Quitar";
+  quitar.setAttribute("aria-label", `Quitar alimento ${numero}`);
+
+  const fila = document.createElement("div");
+  fila.className = "formulario__donacion";
+  fila.dataset.detalle = "";
+  fila.append(
+    crearCampo("Alimento", alimento),
+    crearCampo("Cantidad", cantidad),
+    crearCampo("Caducidad", caducidad),
+    crearCampo("Consumo preferente", preferente),
+    quitar,
+  );
+
+  quitar.addEventListener("click", () => fila.remove());
+  document.querySelector("#lista-donacion").appendChild(fila);
+}
+
+async function prepararFilasDonacion() {
+  const contenedor = document.querySelector("#lista-donacion");
+  if (!contenedor) {
+    return;
   }
 
-  const entradas = entradasLotes();
-  if (entradas.length === 0) {
-    return "No tienes lotes disponibles para donar.";
+  alimentosDonacion = await obtenerAlimentosActivos();
+  document
+    .querySelector("#agregar-alimento")
+    .addEventListener("click", () => crearFilaDonacion());
+
+  // Al editar se cargan los alimentos guardados; al crear, una fila vacía
+  const guardados = id ? await obtenerDetallesDonacion(id) : [];
+  if (guardados.length > 0) {
+    guardados.forEach((detalle) => crearFilaDonacion(detalle));
+  } else {
+    crearFilaDonacion();
   }
-  if (entradas.some((entrada) => Number(entrada.value) > Number(entrada.max))) {
-    return "No puedes donar más de lo que hay en el lote.";
+}
+
+// Cada fila se vuelve un objeto con los nombres que espera la API
+function leerFilasDonacion() {
+  return [...document.querySelectorAll("[data-detalle]")].map((fila) => {
+    const valor = (campo) => fila.querySelector(`[data-campo="${campo}"]`).value;
+    return {
+      idAlimento: Number(valor("idAlimento")),
+      cantidad: Number(valor("cantidad")),
+      fechaCaducidad: valor("fechaCaducidad") || null,
+      fechaConsumoPref: valor("fechaConsumoPref") || null,
+    };
+  });
+}
+
+function validarDonacion() {
+  const detalles = leerFilasDonacion();
+  if (detalles.length === 0) {
+    return "Agrega al menos un alimento.";
   }
-  if (entradas.every((entrada) => Number(entrada.value || 0) === 0)) {
-    return "Escribe cuánto donas de al menos un lote.";
+
+  const elegidos = detalles.map((detalle) => detalle.idAlimento);
+  if (new Set(elegidos).size !== elegidos.length) {
+    return "Hay un alimento repetido. Junta las cantidades en una sola fila.";
+  }
+
+  const fechasMal = detalles.some(
+    (d) => d.fechaCaducidad && d.fechaConsumoPref && d.fechaConsumoPref > d.fechaCaducidad,
+  );
+  if (fechasMal) {
+    return "El consumo preferente no puede ser después de la caducidad.";
   }
   return null;
 }
@@ -436,9 +472,10 @@ async function prepararEdicion() {
   titulo.textContent = config.tituloEditar;
   llenarFormulario(registro);
 
-  if (modulo === "donaciones") {
-    document.querySelector("#grupo-lotes").hidden = true;
-    document.querySelector("#aviso-edicion").hidden = false;
+  // Una donación que ya se asignó no se puede editar (la API también lo revisa)
+  if (modulo === "donaciones" && registro.estado !== "disponible") {
+    mostrarMensaje("Esta donación ya fue asignada y no se puede editar.", true);
+    formulario.querySelector('button[type="submit"]').disabled = true;
   }
 }
 
@@ -544,12 +581,11 @@ async function iniciar() {
   await cargarAlimentos();
   await cargarColonias();
   await cargarInventarios();
-  await cargarLotesDonacion();
   await cargarCategorias();
   await prepararIngredientes();
+  await prepararFilasDonacion();
   await prepararEdicion();
   await prepararEliminar();
-  preseleccionarLote();
 }
 
 // Si la API falla al cargar (por ejemplo, editar algo que no existe)
