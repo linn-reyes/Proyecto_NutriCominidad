@@ -15,12 +15,16 @@ import {
   obtenerBeneficiarios,
   obtenerTodasOrganizaciones,
   obtenerCatalogoAlimentos,
-  obtenerCategoriasConConteo,
+  obtenerCategorias,
   obtenerMisAlergias,
+  atenderSiguienteSolicitud,
   ESTADOS_ORGANIZACION,
   ESTADOS_DONACION,
   ESTADOS_RECLAMO,
   ESTADOS_INVENTARIO,
+  ESTADOS_SOLICITUD,
+  ESTADOS_ENTREGA,
+  ESTADOS_CATALOGO,
 } from "./datos.js";
 
 const modulo = document.body.dataset.modulo;
@@ -39,54 +43,56 @@ const clasesAviso = {
 const modulos = {
   recetas: {
     obtener: obtenerRecetas,
-    id: "ID_Receta",
+    id: "idReceta",
     detalle: "receta-detalle-cli.html",
     columnas: (receta) => [
-      receta.Nombre_Receta,
-      `${receta.Tiempo_Preparacion} min`,
-      receta.Porciones,
-      `$${receta.Costo}`,
+      receta.nombreReceta,
+      `${receta.tiempoPreparacion ?? "-"} min`,
+      receta.porciones ?? "-",
+      `$${receta.costoEstimado ?? 0}`,
     ],
   },
   solicitudes: {
     obtener: obtenerSolicitudes,
-    id: "ID_Solicitud",
+    id: "idSolicitud",
     detalle: "solicitud-detalle-cli.html",
-    columnas: (solicitud) => [
-      solicitud.Fecha_Solicitud,
-      solicitud.Motivo,
-      solicitud.Integrantes,
-      solicitud.Prioridad,
-      solicitud.Estado,
+    columnas: (s) => [
+      s.fechaSolicitud,
+      s.motivo,
+      s.numeroIntegrantes ?? "-",
+      s.prioridad ?? "-",
+      ESTADOS_SOLICITUD[s.estado] ?? s.estado,
     ],
   },
   preferencias: {
     obtener: obtenerPreferencias,
-    id: "ID_Preferencia",
+    id: "idPreferencia",
     detalle: "preferencia-detalle-cli.html",
-    columnas: (preferencia) => [
-      preferencia.Tipo,
-      preferencia.Descripcion,
-      preferencia.Observaciones || "-",
-    ],
+    columnas: (p) => [p.tipoPreferencia, p.descripcion || "-", p.observaciones || "-"],
   },
   "solicitudes-org": {
     obtener: obtenerSolicitudesOrganizacion,
-    id: "ID_Solicitud",
+    id: "idSolicitud",
     detalle: "solicitud-detalle-org.html",
     columnas: (s) => [
-      s.Fecha_Solicitud,
-      s.Familia,
-      s.Integrantes,
-      s.Prioridad,
-      s.Estado,
+      s.fechaSolicitud,
+      s.nombreBeneficiario,
+      s.numeroIntegrantes ?? "-",
+      s.prioridad ?? "-",
+      ESTADOS_SOLICITUD[s.estado] ?? s.estado,
     ],
+    clase: (s) => (s.estado === "pendiente" ? "tabla__fila--preferente" : undefined),
   },
   entregas: {
     obtener: obtenerEntregas,
-    id: "ID_Entrega",
+    id: "idEntrega",
     detalle: "entrega-detalle-org.html",
-    columnas: (e) => [e.Fecha_Entrega, e.Responsable, e.Estado],
+    columnas: (e) => [
+      e.fechaEntrega ?? "Sin fecha",
+      e.nombreBeneficiario,
+      e.responsable || "Sin asignar",
+      ESTADOS_ENTREGA[e.estado] ?? e.estado,
+    ],
   },
   inventarios: {
     obtener: obtenerInventarios,
@@ -113,13 +119,13 @@ const modulos = {
   },
   beneficiarios: {
     obtener: obtenerBeneficiarios,
-    id: "ID_Beneficiario",
+    id: "idBeneficiario",
     detalle: "beneficiario-detalle-org.html",
     columnas: (b) => [
-      `${b.Nombre_Beneficiario} ${b.Apaterno} ${b.Amaterno}`,
-      b.Integrantes,
-      b.Telefono_Beneficiario,
-      b.Nombre_Colonia,
+      [b.nombre, b.apellido, b.apellidoMaterno].filter(Boolean).join(" "),
+      b.numeroIntegrantes,
+      b.telefono || "-",
+      b.colonia || "-",
     ],
   },
   lotes: {
@@ -172,45 +178,45 @@ const modulos = {
   },
   "alimentos-admin": {
     obtener: obtenerCatalogoAlimentos,
-    id: "ID_Alimento",
+    id: "idAlimento",
     detalle: "alimento-detalle-admin.html",
     columnas: (a) => [
-      a.Nombre_Alimento,
-      a.Nombre_Categoria,
-      a.Unidad_Medida,
-      `${a.Calorias} kcal`,
-      a.Estado,
+      a.nombreAlimento,
+      a.nombreCategoria,
+      a.nombreUnidad,
+      `${a.caloriasPorcion ?? 0} kcal`,
+      ESTADOS_CATALOGO[a.estado],
     ],
   },
   "categorias-admin": {
-    obtener: obtenerCategoriasConConteo,
-    id: "ID_Categoria",
+    obtener: obtenerCategorias,
+    id: "idCategoria",
     detalle: "categoria-form-admin.html",
     textoEnlace: "Editar",
     columnas: (c) => [
-      c.Nombre_Categoria,
-      c.Descripcion,
-      c.Total_Alimentos,
-      c.Estado,
+      c.nombreCategoria,
+      c.descripcion || "-",
+      c.totalAlimentos,
+      ESTADOS_CATALOGO[c.estado],
     ],
   },
   "recetas-admin": {
     obtener: obtenerRecetas,
-    id: "ID_Receta",
+    id: "idReceta",
     detalle: "receta-detalle-admin.html",
     columnas: (r) => [
-      r.Nombre_Receta,
-      `${r.Tiempo_Preparacion} min`,
-      r.Porciones,
-      `$${r.Costo}`,
+      r.nombreReceta,
+      `${r.tiempoPreparacion ?? "-"} min`,
+      r.porciones ?? "-",
+      `$${r.costoEstimado ?? 0}`,
     ],
   },
   alergias: {
     obtener: obtenerMisAlergias,
-    id: "ID_Alergia",
+    id: "idAlergia",
     detalle: "alergia-form-cli.html",
     textoEnlace: "Editar",
-    columnas: (a) => [a.Nombre_Alergia],
+    columnas: (a) => [a.nombreAlergia],
   },
 };
 
@@ -249,6 +255,28 @@ async function mostrarLista() {
     lista.appendChild(fila);
   });
 }
+
+// Organización: "Atender la siguiente" toma la solicitud pendiente más antigua (FIFO)
+function prepararAtenderSiguiente() {
+  const boton = document.querySelector("#boton-atender");
+  if (!boton) {
+    return;
+  }
+  const mensaje = document.querySelector("#mensaje-accion");
+  boton.addEventListener("click", async () => {
+    boton.disabled = true;
+    try {
+      const solicitud = await atenderSiguienteSolicitud();
+      window.location.href = `solicitud-detalle-org.html?id=${solicitud.idSolicitud}`;
+    } catch (error) {
+      mensaje.textContent = error.message;
+      mensaje.hidden = false;
+      boton.disabled = false;
+    }
+  });
+}
+
+prepararAtenderSiguiente();
 
 // Si la API falla, se muestra su mensaje en lugar de la tabla
 try {

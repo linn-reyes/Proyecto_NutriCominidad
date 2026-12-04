@@ -23,28 +23,28 @@
 
         <form class="formulario" id="formulario" action="#" method="post">
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Nombre_Receta"
+            <label class="formulario__etiqueta" for="nombreReceta"
               >Nombre:</label
             >
             <input
               class="formulario__input"
               type="text"
-              id="Nombre_Receta"
-              name="Nombre_Receta"
+              id="nombreReceta"
+              name="nombreReceta"
               minlength="3"
-              maxlength="50"
+              maxlength="120"
               required
             />
           </div>
 
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Descripcion"
+            <label class="formulario__etiqueta" for="descripcion"
               >Descripción:</label
             >
             <textarea
               class="formulario__input"
-              id="Descripcion"
-              name="Descripcion"
+              id="descripcion"
+              name="descripcion"
               rows="2"
               maxlength="300"
               required
@@ -52,14 +52,14 @@
           </div>
 
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Tiempo_Preparacion"
+            <label class="formulario__etiqueta" for="tiempoPreparacion"
               >Tiempo de preparación (minutos):</label
             >
             <input
               class="formulario__input"
               type="number"
-              id="Tiempo_Preparacion"
-              name="Tiempo_Preparacion"
+              id="tiempoPreparacion"
+              name="tiempoPreparacion"
               min="1"
               max="600"
               required
@@ -67,14 +67,14 @@
           </div>
 
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Porciones"
+            <label class="formulario__etiqueta" for="porciones"
               >Porciones:</label
             >
             <input
               class="formulario__input"
               type="number"
-              id="Porciones"
-              name="Porciones"
+              id="porciones"
+              name="porciones"
               min="1"
               max="50"
               required
@@ -82,27 +82,27 @@
           </div>
 
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Costo"
+            <label class="formulario__etiqueta" for="costoEstimado"
               >Costo estimado (pesos):</label
             >
             <input
               class="formulario__input"
               type="number"
-              id="Costo"
-              name="Costo"
+              id="costoEstimado"
+              name="costoEstimado"
               min="0"
               required
             />
           </div>
 
           <div class="formulario__campo">
-            <label class="formulario__etiqueta" for="Propuesta"
+            <label class="formulario__etiqueta" for="propuesta"
               >Propuesta (cuándo y cómo servirla):</label
             >
             <textarea
               class="formulario__input"
-              id="Propuesta"
-              name="Propuesta"
+              id="propuesta"
+              name="propuesta"
               rows="2"
               maxlength="500"
             ></textarea>
@@ -124,6 +124,14 @@
 
           <div class="formulario__acciones">
             <button class="formulario__boton" type="submit">Guardar</button>
+            <button
+              class="formulario__secundario"
+              id="boton-eliminar"
+              type="button"
+              hidden
+            >
+              Eliminar
+            </button>
             <a class="formulario__cancelar" href="recetas-admin.html"
               >Cancelar</a
             >

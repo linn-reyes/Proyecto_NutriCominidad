@@ -17,14 +17,13 @@
 
       <section class="encabezado">
         <h2 class="encabezado__titulo">Solicitudes recibidas</h2>
-        <p class="encabezado__texto">
-          Revisa el estado de las solicitudes de apoyo alimentario que has
-          recibido.
-        </p>
+        <p class="encabezado__texto">Las solicitudes pendientes se atienden en orden de llegada: la más antigua primero. Abajo también ves las que ya atendió tu organización.</p>
+        <button class="encabezado__boton" id="boton-atender" type="button">Atender la siguiente solicitud</button>
       </section>
+      <p class="mensaje" id="mensaje-accion" role="status" hidden></p>
 
       <p class="mensaje" id="mensaje-vacio" hidden>
-        No has recibido solicitudes de apoyo alimentario.
+        No hay solicitudes por ahora.
       </p>
 
       <div class="tabla">
