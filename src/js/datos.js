@@ -213,32 +213,9 @@ const entregas = [
     Estado: 'Programada', Observaciones: 'Segunda parte del apoyo.', ID_Solicitud: 3 }
 ];
 
-// ---- Comercio: inventarios, lotes y donaciones ----
-const inventarios = [
-  { ID_Inventario: 1, Cantidad: 40, Fecha_Actualizacion: '2026-11-10', Estado: 'Disponible', ID_Comercio: 1, ID_Alimento: 1 },
-  { ID_Inventario: 2, Cantidad: 25, Fecha_Actualizacion: '2026-11-11', Estado: 'Disponible', ID_Comercio: 1, ID_Alimento: 7 },
-  { ID_Inventario: 3, Cantidad: 6, Fecha_Actualizacion: '2026-11-09', Estado: 'Por agotarse', ID_Comercio: 1, ID_Alimento: 3 },
-  { ID_Inventario: 4, Cantidad: 15, Fecha_Actualizacion: '2026-11-08', Estado: 'Disponible', ID_Comercio: 2, ID_Alimento: 2 },
-  { ID_Inventario: 5, Cantidad: 12, Fecha_Actualizacion: '2026-11-16', Estado: 'Disponible', ID_Comercio: 2, ID_Alimento: 4 }
-];
-
-const lotes = [
-  { ID_Lote: 1, ID_Inventario: 1, Fecha_Recepcion: '2026-10-10', Fecha_Caducidad: '2027-04-10',
-    Fecha_Preferente: '2027-03-10', Cantidad_Inicial: 60, Stock: 40 },
-  { ID_Lote: 2, ID_Inventario: 2, Fecha_Recepcion: '2026-11-08', Fecha_Caducidad: '2026-11-21',
-    Fecha_Preferente: '2026-11-18', Cantidad_Inicial: 30, Stock: 25 },
-  { ID_Lote: 3, ID_Inventario: 3, Fecha_Recepcion: '2026-11-01', Fecha_Caducidad: '2026-11-22',
-    Fecha_Preferente: '2026-11-15', Cantidad_Inicial: 30, Stock: 6 },
-  { ID_Lote: 4, ID_Inventario: 4, Fecha_Recepcion: '2026-10-01', Fecha_Caducidad: '2027-08-01',
-    Fecha_Preferente: '2027-06-01', Cantidad_Inicial: 20, Stock: 15 },
-  { ID_Lote: 5, ID_Inventario: 5, Fecha_Recepcion: '2026-11-02', Fecha_Caducidad: '2026-11-20',
-    Fecha_Preferente: '2026-11-12', Cantidad_Inicial: 20, Stock: 12 }
-];
-
 // ---- Quién inició sesión ----
 const sesion = obtenerUsuario();
 const ID_USUARIO_ACTUAL = sesion?.id ?? 0;
-const ID_COMERCIO_ACTUAL = comercios.find((c) => c.ID_Usuario === ID_USUARIO_ACTUAL)?.ID_Comercio ?? 0;
 const ID_ORGANIZACION_ACTUAL = organizaciones.find((o) => o.ID_Usuario === ID_USUARIO_ACTUAL)?.ID_Organizacion ?? 0;
 
 export async function obtenerOrganizaciones() {
@@ -352,19 +329,6 @@ export async function obtenerAlimentos() {
   return alimentos.filter((a) => a.Estado === 'Activo');
 }
 
-export async function obtenerInventarios() {
-  return inventarios
-    .filter((i) => i.ID_Comercio === ID_COMERCIO_ACTUAL)
-    .map(agregarAlimento);
-}
-
-export async function obtenerInventario(id) {
-  const i = inventarios.find(
-    (item) => item.ID_Inventario === Number(id) && item.ID_Comercio === ID_COMERCIO_ACTUAL
-  );
-  return i ? agregarAlimento(i) : undefined;
-}
-
 // ---- Usuario actual (para Perfil) ----
 export async function obtenerUsuarioActual() {
   const usuario = usuarios.find((u) => u.ID_Usuario === ID_USUARIO_ACTUAL);
@@ -392,64 +356,6 @@ export async function obtenerCategorias() {
 
 export async function obtenerComercios() {
   return comercios;
-}
-
-// ---- Comercio: lotes y alertas de caducidad ----
-const MS_POR_DIA = 24 * 60 * 60 * 1000;
-
-// Días que faltan para una fecha (negativo si ya pasó)
-function diasHasta(fecha) {
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  const objetivo = new Date(`${fecha}T00:00:00`);
-  return Math.round((objetivo.getTime() - hoy.getTime()) / MS_POR_DIA);
-}
-
-function calcularAviso(lote) {
-  const diasCaducidad = diasHasta(lote.Fecha_Caducidad);
-  if (diasCaducidad < 0) {
-    return 'Caducado';
-  }
-  if (diasCaducidad <= 3) {
-    return 'Caduca pronto';
-  }
-  if (diasHasta(lote.Fecha_Preferente) < 0) {
-    return 'Pasó consumo preferente';
-  }
-  return 'Vigente';
-}
-
-function textoDias(dias) {
-  if (dias < 0) {
-    return `Caducó hace ${Math.abs(dias)} día(s)`;
-  }
-  if (dias === 0) {
-    return 'Caduca hoy';
-  }
-  return `Faltan ${dias} día(s)`;
-}
-
-function lotesDeMiComercio() {
-  const misInventarios = inventarios.filter((i) => i.ID_Comercio === ID_COMERCIO_ACTUAL);
-  return lotes
-    .filter((lote) => misInventarios.some((i) => i.ID_Inventario === lote.ID_Inventario))
-    .map((lote) => {
-      const inventario = misInventarios.find((i) => i.ID_Inventario === lote.ID_Inventario);
-      const dias = diasHasta(lote.Fecha_Caducidad);
-      return {
-        ...agregarAlimento({ ...lote, ID_Alimento: inventario.ID_Alimento }),
-        Dias_Texto: textoDias(dias),
-        Aviso: calcularAviso(lote),
-      };
-    });
-}
-
-export async function obtenerLotes() {
-  return lotesDeMiComercio().sort((a, b) => a.Fecha_Caducidad.localeCompare(b.Fecha_Caducidad));
-}
-
-export async function obtenerLote(id) {
-  return lotesDeMiComercio().find((lote) => lote.ID_Lote === Number(id));
 }
 
 // ---- Organización: beneficiarios (familias) ----
@@ -675,4 +581,67 @@ export async function reclamarDonacion(id) {
 
 export async function confirmarRecepcion(id) {
   return api.put(`/api/donations/${id}/receive`);
+}
+
+// ---- Comercio: inventario y lotes (API) ----
+export const ESTADOS_INVENTARIO = {
+  disponible: 'Disponible',
+  'por agotarse': 'Por agotarse',
+  agotado: 'Agotado',
+};
+
+// La cantidad de cada producto la calcula la API sumando sus lotes
+export async function obtenerInventarios() {
+  return api.get('/api/inventories/mine');
+}
+
+export async function obtenerInventario(id) {
+  return api.get(`/api/inventories/${id}`);
+}
+
+export async function guardarInventario(datos, id) {
+  return id ? api.put(`/api/inventories/${id}`, datos) : api.post('/api/inventories', datos);
+}
+
+export async function eliminarInventario(id) {
+  return api.delete(`/api/inventories/${id}`);
+}
+
+// "Faltan 5 día(s)" a partir de los días que calcula la API
+function textoDias(dias) {
+  if (dias === null) {
+    return 'Sin fecha de caducidad';
+  }
+  if (dias < 0) {
+    return `Caducó hace ${Math.abs(dias)} día(s)`;
+  }
+  if (dias === 0) {
+    return 'Caduca hoy';
+  }
+  return `Faltan ${dias} día(s)`;
+}
+
+function conTextoDias(lote) {
+  return { ...lote, diasTexto: textoDias(lote.diasParaCaducar) };
+}
+
+// La API los regresa ordenados del que caduca primero, con su aviso ya calculado
+export async function obtenerLotes() {
+  return (await api.get('/api/lots/mine')).map(conTextoDias);
+}
+
+export async function obtenerLote(id) {
+  return conTextoDias(await api.get(`/api/lots/${id}`));
+}
+
+// Los campos vacíos (número de lote, fechas) van como null y la API pone sus valores
+export async function guardarLote(datos, id) {
+  const limpios = Object.fromEntries(
+    Object.entries(datos).map(([campo, valor]) => [campo, valor === '' ? null : valor])
+  );
+  return id ? api.put(`/api/lots/${id}`, limpios) : api.post('/api/lots', limpios);
+}
+
+export async function eliminarLote(id) {
+  return api.delete(`/api/lots/${id}`);
 }
