@@ -3,11 +3,13 @@ import './main.js';
 
 import {
   obtenerSolicitud,
+  guardarSolicitud,
+  eliminarSolicitud,
   obtenerPreferencia,
-  obtenerOrganizaciones,
-  obtenerSolicitudOrganizacion,
+  guardarPreferencia,
+  eliminarPreferencia,
   obtenerEntrega,
-  obtenerSolicitudesOrganizacion,
+  guardarEntrega,
   obtenerInventario,
   guardarInventario,
   eliminarInventario,
@@ -15,22 +17,31 @@ import {
   obtenerDetallesDonacion,
   guardarDonacion,
   obtenerAlimentosActivos,
-  obtenerAlimentos,
   obtenerBeneficiario,
-  obtenerColonias,
+  guardarBeneficiario,
   obtenerLote,
   guardarLote,
   eliminarLote,
   obtenerInventarios,
   obtenerAlimento,
+  guardarAlimento,
+  eliminarAlimento,
+  obtenerUnidades,
   obtenerCategoria,
+  guardarCategoria,
+  eliminarCategoria,
   obtenerCategorias,
+  obtenerCatalogosBeneficiario,
   obtenerReceta,
   obtenerIngredientes,
+  guardarReceta,
+  eliminarReceta,
   obtenerAlergia,
+  guardarAlergia,
   eliminarAlergia,
   obtenerMiPerfilDeRol,
   guardarMiPerfil,
+  vaciosANull,
 } from "./datos.js";
 import { obtenerUsuario } from "./sesion.js";
 
@@ -46,21 +57,23 @@ const modulos = {
     obtener: obtenerSolicitud,
     tituloEditar: "Editar solicitud",
     lista: "solicitudes-clientes.html",
+    validar: validarSolicitud,
+    guardar: (datos, id) =>
+      guardarSolicitud({ ...vaciosANull(datos), alimentos: leerFilasSolicitud() }, id),
+    eliminar: eliminarSolicitud,
   },
   preferencias: {
     obtener: obtenerPreferencia,
     tituloEditar: "Editar preferencia",
     lista: "preferencias-clientes.html",
-  },
-  "solicitudes-org": {
-    obtener: obtenerSolicitudOrganizacion,
-    tituloEditar: "Actualizar solicitud",
-    lista: "solicitudes-org.html",
+    guardar: guardarPreferencia,
+    eliminar: eliminarPreferencia,
   },
   entregas: {
     obtener: obtenerEntrega,
     tituloEditar: "Editar entrega",
     lista: "entregas-org.html",
+    guardar: guardarEntrega,
   },
   inventarios: {
     obtener: obtenerInventario,
@@ -73,6 +86,7 @@ const modulos = {
     obtener: obtenerBeneficiario,
     tituloEditar: "Editar familia",
     lista: "beneficiarios-org.html",
+    guardar: guardarBeneficiario,
   },
   donaciones: {
     obtener: obtenerDonacion,
@@ -97,22 +111,29 @@ const modulos = {
     obtener: obtenerAlimento,
     tituloEditar: "Editar alimento",
     lista: "alimentos-admin.html",
+    guardar: guardarAlimento,
+    eliminar: eliminarAlimento,
   },
   "categorias-admin": {
     obtener: obtenerCategoria,
     tituloEditar: "Editar categoría",
     lista: "categorias-admin.html",
+    guardar: guardarCategoria,
+    eliminar: eliminarCategoria,
   },
   "recetas-admin": {
     obtener: obtenerReceta,
     tituloEditar: "Editar receta",
     lista: "recetas-admin.html",
     validar: validarReceta,
+    guardar: (datos, id) => guardarReceta({ ...vaciosANull(datos), ingredientes: leerFilasReceta() }, id),
+    eliminar: eliminarReceta,
   },
   alergias: {
     obtener: obtenerAlergia,
-    tituloEditar: "Editar alergia",
+    tituloEditar: "Cambiar alergia",
     lista: "alergias-cli.html",
+    guardar: guardarAlergia,
     eliminar: eliminarAlergia,
   },
   perfil: {
@@ -131,36 +152,6 @@ function mostrarMensaje(texto, esError) {
   mensaje.classList.toggle("formulario__mensaje--exito", !esError);
 }
 
-async function cargarOrganizaciones() {
-  const select = document.querySelector("#ID_Organizacion");
-  if (!select) {
-    return;
-  }
-
-  const organizaciones = await obtenerOrganizaciones();
-  organizaciones.forEach((organizacion) => {
-    const opcion = document.createElement("option");
-    opcion.value = organizacion.ID_Organizacion;
-    opcion.textContent = organizacion.Nombre_Org;
-    select.appendChild(opcion);
-  });
-}
-
-async function cargarSolicitudesOrganizacion() {
-  const select = document.querySelector("#ID_Solicitud");
-  if (!select) {
-    return;
-  }
-
-  const solicitudesOrg = await obtenerSolicitudesOrganizacion();
-  solicitudesOrg.forEach((s) => {
-    const opcion = document.createElement("option");
-    opcion.value = s.ID_Solicitud;
-    opcion.textContent = `#${s.ID_Solicitud} · ${s.Familia}`;
-    select.appendChild(opcion);
-  });
-}
-
 // Inventario: los alimentos activos del catálogo (API)
 async function cargarAlimentos() {
   const select = document.querySelector("#idAlimento");
@@ -171,21 +162,6 @@ async function cargarAlimentos() {
   const alimentos = await obtenerAlimentosActivos();
   alimentos.forEach((alimento) => {
     select.add(new Option(`${alimento.nombreAlimento} (${alimento.abreviatura})`, alimento.idAlimento));
-  });
-}
-
-async function cargarColonias() {
-  const select = document.querySelector("#ID_Colonia");
-  if (!select) {
-    return;
-  }
-
-  const colonias = await obtenerColonias();
-  colonias.forEach((colonia) => {
-    const opcion = document.createElement("option");
-    opcion.value = colonia.ID_Colonia;
-    opcion.textContent = `${colonia.Nombre_Colonia}, ${colonia.Nombre_Municipio} (CP ${colonia.CP})`;
-    select.appendChild(opcion);
   });
 }
 
@@ -221,19 +197,106 @@ async function cargarInventarios() {
 
 // ---- Donación: elegir de qué lotes se dona ----
 
-async function cargarCategorias() {
-  const select = document.querySelector("#ID_Categoria");
+// Llena un select con lo que regresa la API: valor = campo id, texto = cómo se ve
+async function llenarSelect(selector, obtener, campoId, texto) {
+  const select = document.querySelector(selector);
   if (!select) {
     return;
   }
+  const registros = await obtener();
+  registros.forEach((registro) => select.add(new Option(texto(registro), registro[campoId])));
+}
 
-  const categorias = await obtenerCategorias();
-  categorias.forEach((categoria) => {
-    const opcion = document.createElement("option");
-    opcion.value = categoria.ID_Categoria;
-    opcion.textContent = categoria.Nombre_Categoria;
-    select.appendChild(opcion);
+// Catálogos de los formularios de alimento, preferencia y alergia
+async function cargarCatalogos() {
+  await llenarSelect("#idCategoria", obtenerCategorias, "idCategoria", (c) => c.nombreCategoria);
+  await llenarSelect("#idUnidad", obtenerUnidades, "idUnidad", (u) => `${u.nombreUnidad} (${u.abreviatura})`);
+  await llenarSelect(
+    "#idTipoPreferencia",
+    async () => (await obtenerCatalogosBeneficiario()).tiposPreferencia,
+    "idTipoPreferencia",
+    (t) => t.nombreTipo,
+  );
+  await llenarSelect(
+    "#idAlergia",
+    async () => (await obtenerCatalogosBeneficiario()).alergias,
+    "idAlergia",
+    (a) => a.nombreAlergia,
+  );
+}
+
+// ---- Solicitud: filas de alimento y cantidad ----
+let alimentosSolicitud = [];
+let siguienteFilaSolicitud = 1;
+
+function crearFilaSolicitud(item = {}) {
+  const numero = siguienteFilaSolicitud++;
+
+  const alimento = crearControl("select", numero, "idAlimento");
+  alimento.required = true;
+  alimento.add(new Option("Selecciona un alimento", ""));
+  alimentosSolicitud.forEach((a) => {
+    alimento.add(new Option(`${a.nombreAlimento} (${a.abreviatura})`, a.idAlimento));
   });
+  alimento.value = item.idAlimento ?? "";
+
+  const cantidad = crearControl("input", numero, "cantidad");
+  cantidad.type = "number";
+  cantidad.min = "0.01";
+  cantidad.step = "0.01";
+  cantidad.required = true;
+  cantidad.value = item.cantidad ?? "";
+
+  const quitar = document.createElement("button");
+  quitar.className = "formulario__secundario";
+  quitar.type = "button";
+  quitar.textContent = "Quitar";
+  quitar.setAttribute("aria-label", `Quitar alimento ${numero}`);
+
+  const fila = document.createElement("div");
+  fila.className = "formulario__ingrediente";
+  fila.dataset.alimento = "";
+  fila.append(crearCampo("Alimento", alimento), crearCampo("Cantidad", cantidad), quitar);
+
+  quitar.addEventListener("click", () => fila.remove());
+  document.querySelector("#lista-alimentos").appendChild(fila);
+}
+
+async function prepararFilasSolicitud() {
+  if (!document.querySelector("#lista-alimentos")) {
+    return;
+  }
+  alimentosSolicitud = await obtenerAlimentosActivos();
+  document
+    .querySelector("#agregar-alimento")
+    .addEventListener("click", () => crearFilaSolicitud());
+
+  // Al editar se cargan los alimentos guardados; al crear, una fila vacía
+  const guardados = id ? (await obtenerSolicitud(id)).alimentos : [];
+  if (guardados.length > 0) {
+    guardados.forEach((item) => crearFilaSolicitud(item));
+  } else {
+    crearFilaSolicitud();
+  }
+}
+
+function leerFilasSolicitud() {
+  return [...document.querySelectorAll("[data-alimento]")].map((fila) => ({
+    idAlimento: Number(fila.querySelector('[data-campo="idAlimento"]').value),
+    cantidad: Number(fila.querySelector('[data-campo="cantidad"]').value),
+  }));
+}
+
+function validarSolicitud() {
+  const alimentos = leerFilasSolicitud();
+  if (alimentos.length === 0) {
+    return "Agrega al menos un alimento.";
+  }
+  const elegidos = alimentos.map((a) => a.idAlimento);
+  if (new Set(elegidos).size !== elegidos.length) {
+    return "Hay un alimento repetido. Junta las cantidades en una sola fila.";
+  }
+  return null;
 }
 
 // ---- Receta: filas de ingredientes que se agregan y se quitan ----
@@ -257,26 +320,32 @@ function crearFilaIngrediente(ingrediente = {}) {
   const select = document.createElement("select");
   select.className = "formulario__select";
   select.id = `alimento-${numero}`;
+  select.dataset.campo = "idAlimento";
   select.required = true;
   select.add(new Option("Selecciona un alimento", ""));
   alimentosActivos.forEach((alimento) => {
-    select.add(
-      new Option(
-        `${alimento.Nombre_Alimento} (${alimento.Unidad_Medida})`,
-        alimento.ID_Alimento,
-      ),
-    );
+    select.add(new Option(`${alimento.nombreAlimento} (${alimento.abreviatura})`, alimento.idAlimento));
   });
-  select.value = ingrediente.ID_Alimento ?? "";
+  select.value = ingrediente.idAlimento ?? "";
 
   const cantidad = document.createElement("input");
   cantidad.className = "formulario__input";
   cantidad.type = "number";
   cantidad.id = `cantidad-${numero}`;
+  cantidad.dataset.campo = "cantidad";
   cantidad.min = "0.01";
   cantidad.step = "0.01";
-  cantidad.required = true;
-  cantidad.value = ingrediente.Cantidad ?? "";
+  cantidad.value = ingrediente.cantidad ?? "";
+
+  // Para ingredientes como la sal: "al gusto", "una pizca"
+  const texto = document.createElement("input");
+  texto.className = "formulario__input";
+  texto.type = "text";
+  texto.id = `texto-${numero}`;
+  texto.dataset.campo = "cantidadTexto";
+  texto.maxLength = 100;
+  texto.placeholder = "Ej. al gusto";
+  texto.value = ingrediente.cantidadTexto ?? "";
 
   const quitar = document.createElement("button");
   quitar.className = "formulario__secundario";
@@ -290,6 +359,7 @@ function crearFilaIngrediente(ingrediente = {}) {
   fila.append(
     crearCampo("Alimento", select),
     crearCampo("Cantidad", cantidad),
+    crearCampo("O en texto", texto),
     quitar,
   );
 
@@ -303,7 +373,7 @@ async function prepararIngredientes() {
     return;
   }
 
-  alimentosActivos = await obtenerAlimentos();
+  alimentosActivos = await obtenerAlimentosActivos();
   document
     .querySelector("#agregar-ingrediente")
     .addEventListener("click", () => crearFilaIngrediente());
@@ -317,19 +387,34 @@ async function prepararIngredientes() {
   }
 }
 
+// Cada fila se vuelve un ingrediente con los nombres que espera la API
+function leerFilasReceta() {
+  return [...document.querySelectorAll("[data-ingrediente]")].map((fila) => {
+    const valor = (campo) => fila.querySelector(`[data-campo="${campo}"]`).value.trim();
+    return {
+      idAlimento: Number(valor("idAlimento")),
+      cantidad: valor("cantidad") ? Number(valor("cantidad")) : null,
+      cantidadTexto: valor("cantidadTexto") || null,
+    };
+  });
+}
+
 function validarReceta() {
-  const filas = [...document.querySelectorAll("[data-ingrediente]")];
-  if (filas.length === 0) {
+  const ingredientes = leerFilasReceta();
+  if (ingredientes.length === 0) {
     return "Agrega al menos un ingrediente.";
   }
 
-  const elegidos = filas.map((fila) => fila.querySelector("select").value);
+  const elegidos = ingredientes.map((ingrediente) => ingrediente.idAlimento);
   if (new Set(elegidos).size !== elegidos.length) {
     return "Hay un ingrediente repetido. Junta las cantidades en una sola fila.";
   }
+
+  if (ingredientes.some((i) => i.cantidad === null && i.cantidadTexto === null)) {
+    return "Cada ingrediente necesita una cantidad o un texto como «al gusto».";
+  }
   return null;
 }
-
 
 // ---- Donación: filas de alimento, cantidad y fechas ----
 let alimentosDonacion = [];
@@ -479,6 +564,12 @@ async function prepararEdicion() {
   titulo.textContent = config.tituloEditar;
   llenarFormulario(registro);
 
+  // Una solicitud que ya tomó una organización no se puede editar (la API también lo revisa)
+  if (modulo === "solicitudes" && registro.estado !== "pendiente") {
+    mostrarMensaje("Esta solicitud ya fue asignada y no se puede editar.", true);
+    formulario.querySelector('button[type="submit"]').disabled = true;
+  }
+
   // Una donación que ya se asignó no se puede editar (la API también lo revisa)
   if (modulo === "donaciones" && registro.estado !== "disponible") {
     mostrarMensaje("Esta donación ya fue asignada y no se puede editar.", true);
@@ -583,14 +674,12 @@ async function iniciar() {
   if (modulo === "perfil") {
     prepararPerfil();
   }
-  await cargarOrganizaciones();
-  await cargarSolicitudesOrganizacion();
   await cargarAlimentos();
-  await cargarColonias();
   await cargarInventarios();
-  await cargarCategorias();
+  await cargarCatalogos();
   await prepararIngredientes();
   await prepararFilasDonacion();
+  await prepararFilasSolicitud();
   await prepararEdicion();
   await prepararEliminar();
 }
