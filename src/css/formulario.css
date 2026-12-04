@@ -142,9 +142,30 @@
 
 @media (min-width: 600px) {
   .formulario__ingrediente {
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr auto;
     align-items: end;
   }
+}
+
+/* Filas de alimentos en el formulario de donaciones:
+   el alimento ocupa todo el ancho y debajo van cantidad y fechas en dos columnas */
+.formulario__donacion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-xs);
+  align-items: end;
+  margin-bottom: var(--espacio-s);
+  padding-bottom: var(--espacio-s);
+  border-bottom: 1px dashed var(--color-verde-claro);
+}
+
+.formulario__donacion > :first-child {
+  grid-column: 1 / -1;
+}
+
+.formulario__donacion .formulario__input,
+.formulario__donacion .formulario__select {
+  width: 100%;
 }
 
 .formulario__secundario {
@@ -162,4 +183,43 @@
 
 .formulario__secundario:hover {
   background-color: var(--color-verde-claro);
+}
+
+/* Laptop y escritorio: la tarjeta aprovecha el ancho y los campos van en dos columnas */
+@media (min-width: 1024px) {
+  .seccion {
+    max-width: 960px;
+    padding: var(--espacio-l);
+  }
+
+  .formulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-m);
+    align-items: start;
+  }
+
+  /* Lo que necesita todo el ancho: grupos, textos largos, mensajes y botones */
+  .formulario > .formulario__grupo,
+  .formulario > .formulario__campo:has(textarea),
+  .formulario > .formulario__mensaje,
+  .formulario > .formulario__acciones {
+    grid-column: 1 / -1;
+  }
+
+  /* Mi perfil: los campos de cada sección también en dos columnas */
+  .formulario__grupo[data-perfil] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-m);
+  }
+
+  /* Donaciones: cada alimento cabe en una sola línea */
+  .formulario__donacion {
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  }
+
+  .formulario__donacion > :first-child {
+    grid-column: auto;
+  }
 }

@@ -13,58 +13,48 @@
     <div id="header-container"></div>
 
     <main class="main">
-        <a class="main__volver" href="beneficiarios-org.html">&larr; Volver a beneficiarios</a>
+        <a class="main__volver" href="beneficiarios-org.html">&larr; Volver a familias</a>
 
         <section class="seccion">
             <h2 class="seccion__titulo" id="titulo">Registrar familia</h2>
-            <p class="seccion__texto">Registra a una familia para que pueda recibir apoyo alimentario.</p>
+            <p class="seccion__texto">Registra a una familia que no tiene cuenta propia para atenderla desde tu organización.</p>
 
             <form class="formulario" id="formulario" action="#" method="post">
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Nombre_Beneficiario">Nombre:</label>
-                    <input class="formulario__input" type="text" id="Nombre_Beneficiario" name="Nombre_Beneficiario" minlength="2" maxlength="50" autocomplete="given-name" required>
+                    <label class="formulario__etiqueta" for="nombre">Nombre:</label>
+                    <input class="formulario__input" type="text" id="nombre" name="nombre" maxlength="100" required>
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Apaterno">Apellido paterno:</label>
-                    <input class="formulario__input" type="text" id="Apaterno" name="Apaterno" minlength="2" maxlength="50" required>
+                    <label class="formulario__etiqueta" for="apellido">Apellido paterno:</label>
+                    <input class="formulario__input" type="text" id="apellido" name="apellido" maxlength="80">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Amaterno">Apellido materno:</label>
-                    <input class="formulario__input" type="text" id="Amaterno" name="Amaterno" minlength="2" maxlength="50" required>
+                    <label class="formulario__etiqueta" for="apellidoMaterno">Apellido materno:</label>
+                    <input class="formulario__input" type="text" id="apellidoMaterno" name="apellidoMaterno" maxlength="80">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Telefono_Beneficiario">Teléfono (10 dígitos):</label>
-                    <input class="formulario__input" type="tel" id="Telefono_Beneficiario" name="Telefono_Beneficiario" pattern="\d{10}" inputmode="numeric" maxlength="10" placeholder="2221234567" required>
+                    <label class="formulario__etiqueta" for="telefono">Teléfono:</label>
+                    <input class="formulario__input" type="tel" id="telefono" name="telefono" maxlength="20">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Correo_Beneficiario">Correo (opcional):</label>
-                    <input class="formulario__input" type="email" id="Correo_Beneficiario" name="Correo_Beneficiario" maxlength="80" placeholder="ejemplo@correo.com">
+                    <label class="formulario__etiqueta" for="correo">Correo:</label>
+                    <input class="formulario__input" type="email" id="correo" name="correo" maxlength="120">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Integrantes">Integrantes de la familia:</label>
-                    <input class="formulario__input" type="number" id="Integrantes" name="Integrantes" min="1" max="20" required>
+                    <label class="formulario__etiqueta" for="numeroIntegrantes">Integrantes de la familia:</label>
+                    <input class="formulario__input" type="number" id="numeroIntegrantes" name="numeroIntegrantes" min="1" required>
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Calle">Calle:</label>
-                    <input class="formulario__input" type="text" id="Calle" name="Calle" maxlength="50" required>
+                    <label class="formulario__etiqueta" for="colonia">Colonia:</label>
+                    <input class="formulario__input" type="text" id="colonia" name="colonia" maxlength="100">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Numero">Número:</label>
-                    <input class="formulario__input" type="number" id="Numero" name="Numero" min="1" required>
+                    <label class="formulario__etiqueta" for="calle">Calle:</label>
+                    <input class="formulario__input" type="text" id="calle" name="calle" maxlength="100">
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="ID_Colonia">Colonia:</label>
-                    <select class="formulario__select" id="ID_Colonia" name="ID_Colonia" required>
-                        <option value="">Selecciona una colonia</option>
-                    </select>
+                    <label class="formulario__etiqueta" for="numero">Número:</label>
+                    <input class="formulario__input" type="text" id="numero" name="numero" maxlength="15">
                 </div>
 
                 <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>

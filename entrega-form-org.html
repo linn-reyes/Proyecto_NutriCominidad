@@ -16,40 +16,21 @@
         <a class="main__volver" href="entregas-org.html">&larr; Volver a entregas</a>
 
         <section class="seccion">
-            <h2 class="seccion__titulo" id="titulo">Nueva entrega</h2>
-            <p class="seccion__texto">Registra el apoyo entregado a una familia.</p>
+            <h2 class="seccion__titulo" id="titulo">Editar entrega</h2>
+            <p class="seccion__texto">Programa cuándo y quién hace la entrega. Las entregas se crean al atender una solicitud.</p>
 
             <form class="formulario" id="formulario" action="#" method="post">
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="ID_Solicitud">Solicitud:</label>
-                    <select class="formulario__select" id="ID_Solicitud" name="ID_Solicitud" required>
-                        <option value="">Selecciona una solicitud</option>
-                    </select>
+                    <label class="formulario__etiqueta" for="fechaEntrega">Fecha de entrega:</label>
+                    <input class="formulario__input" type="date" id="fechaEntrega" name="fechaEntrega" required>
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Fecha_Entrega">Fecha de entrega:</label>
-                    <input class="formulario__input" type="date" id="Fecha_Entrega" name="Fecha_Entrega" required>
+                    <label class="formulario__etiqueta" for="responsable">Responsable:</label>
+                    <input class="formulario__input" type="text" id="responsable" name="responsable" maxlength="100" required>
                 </div>
-
                 <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Responsable">Responsable:</label>
-                    <input class="formulario__input" type="text" id="Responsable" name="Responsable" minlength="3" maxlength="80" placeholder="Nombre de quien entrega" required>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Estado">Estado:</label>
-                    <select class="formulario__select" id="Estado" name="Estado" required>
-                        <option value="">Selecciona una opción</option>
-                        <option value="Programada">Programada</option>
-                        <option value="Entregada">Entregada</option>
-                        <option value="Cancelada">Cancelada</option>
-                    </select>
-                </div>
-
-                <div class="formulario__campo">
-                    <label class="formulario__etiqueta" for="Observaciones">Observaciones (opcional):</label>
-                    <textarea class="formulario__input" id="Observaciones" name="Observaciones" rows="3" maxlength="200"></textarea>
+                    <label class="formulario__etiqueta" for="observaciones">Observaciones (opcional):</label>
+                    <textarea class="formulario__input" id="observaciones" name="observaciones" rows="2" maxlength="250"></textarea>
                 </div>
 
                 <p class="formulario__mensaje" id="mensaje-formulario" hidden></p>
