@@ -48,13 +48,14 @@ import { obtenerUsuario } from "./sesion.js";
 
 const modulo = document.body.dataset.modulo;
 
-// El id viene de la URL: solo se acepta un número entero positivo (evita peticiones falsificadas)
-function leerId() {
-  const valor = Number.parseInt(new URLSearchParams(window.location.search).get("id") ?? "", 10);
+
+// Lo que viene de la URL solo se acepta si es un número entero positivo (evita peticiones falsificadas)
+function leerNumeroDeLaUrl(nombre) {
+  const valor = Number.parseInt(new URLSearchParams(window.location.search).get(nombre) ?? "", 10);
   return Number.isInteger(valor) && valor > 0 ? valor : null;
 }
 
-const id = leerId();
+const id = leerNumeroDeLaUrl("id");
 
 const formulario = document.querySelector("#formulario");
 const mensaje = document.querySelector("#mensaje-formulario");
@@ -496,7 +497,7 @@ async function prepararFilasDonacion() {
 
   // Al editar se cargan los alimentos guardados. Si se viene de "Donar este lote",
   // la fila sale llena con lo que queda del lote. Si no, una fila vacía
-  const idLote = new URLSearchParams(window.location.search).get("lote");
+const idLote = leerNumeroDeLaUrl("lote");
   let guardados = [];
   if (id) {
     guardados = await obtenerDetallesDonacion(id);
