@@ -31,7 +31,6 @@ export const permisos = {
   'home-organizacion': ['organizacion'],
   'solicitudes-org': ['organizacion'],
   'solicitud-detalle-org': ['organizacion'],
-  'solicitud-form-org': ['organizacion'],
   'entregas-org': ['organizacion'],
   'entrega-detalle-org': ['organizacion'],
   'entrega-form-org': ['organizacion'],
